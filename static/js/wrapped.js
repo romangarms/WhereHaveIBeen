@@ -15,6 +15,7 @@ const WR = (() => {
 
     let cards = [];
     let index = 0;
+    let storyReady = false;
     let tz = "America/Los_Angeles";
 
     // -- formatting ----------------------------------------------------------
@@ -76,18 +77,52 @@ const WR = (() => {
         }
     }
 
-    function showProgress(p) {
+    // One bar for the whole wait: your year (most of it) and the group's
+    // totals. The server reports `overall` across every stage, so the bar
+    // keeps moving; it only reaches the end when the story is ready.
+    const load = { me: 0, meDone: false, meStage: "queued", group: 0, groupDone: false, groupP: null, shown: 0 };
+    const STAGES = {
+        queued: "Waiting for the server…",
+        fetching: "Reading every point you recorded this year…",
+        summarizing: "Counting miles, towns and Highway 9 runs…",
+        "new roads": "Comparing this year's roads with every year before…",
+        finishing: "Almost there…",
+    };
+
+    function paintProgress() {
         const fill = document.getElementById("loaderFill");
         const note = document.getElementById("loadingNote");
+        const me = load.meDone ? 1 : load.me;
+        const grp = load.groupDone ? 1 : load.group;
+        // If the group was ready from the start, your year is the whole bar.
+        const wMe = load.groupDone && load.group === 0 ? 1 : 0.7;
+        const frac = Math.min(0.99, wMe * me + (1 - wMe) * grp);
+        load.shown = Math.max(load.shown, frac); // never jump backwards
+        fill.style.width = `${Math.max(4, load.shown * 100)}%`;
+        if (!load.meDone) {
+            note.textContent = STAGES[load.meStage] || STAGES.queued;
+        } else if (!load.groupDone) {
+            const p = load.groupP;
+            note.textContent = p && p.total
+                ? `Adding up everyone's year: ${Math.min(p.total, p.done + 1)} of ${p.total} people…`
+                : "Adding up everyone's year…";
+        } else {
+            note.textContent = "Ready";
+        }
+    }
+
+    function onMeProgress(p) {
         if (!p) return;
-        if (p.total) fill.style.width = `${Math.min(100, (100 * p.done) / p.total)}%`;
-        const stages = {
-            queued: "Waiting for the server…",
-            fetching: "Reading every point you recorded this year…",
-            summarizing: "Counting miles, towns and Highway 9 runs…",
-            "new roads": "Comparing this year's roads with every year before…",
-        };
-        if (stages[p.stage]) note.textContent = stages[p.stage];
+        load.me = p.overall ?? load.me;
+        load.meStage = p.stage || load.meStage;
+        paintProgress();
+    }
+
+    function onGroupProgress(p) {
+        if (!p) return;
+        load.group = p.overall ?? load.group;
+        load.groupP = p;
+        paintProgress();
     }
 
     // -- cards -------------------------------------------------------------------
@@ -494,6 +529,7 @@ const WR = (() => {
     }
 
     function go(i) {
+        if (!storyReady) return; // nothing to move to while the server computes
         index = Math.max(0, Math.min(cards.length - 1, i));
         document.querySelectorAll("#storyDeck .wcard").forEach((el, k) => {
             el.classList.toggle("is-active", k === index);
@@ -688,42 +724,45 @@ const WR = (() => {
 
     async function start() {
         bindNav();
+        document.getElementById("story").classList.add("is-loading");
+        paintProgress();
         const q = WRAPPED_YEAR ? `?year=${encodeURIComponent(WRAPPED_YEAR)}` : "";
-        const groupP = fetchReady(`/wrapped/group${q}`).catch((err) => {
-            console.log("Group stats unavailable:", err);
-            return null;
-        });
-        // The group's first compute reads every account; don't hold the story for it.
-        const groupOrPending = Promise.race([
-            groupP,
-            new Promise((r) => setTimeout(() => r("pending"), 10000)),
-        ]);
+        // Both are fetched together and the story waits for both, so you can't
+        // tap ahead while the server is still computing. A group that fails
+        // just leaves its cards out.
+        const groupP = fetchReady(`/wrapped/group${q}`, onGroupProgress)
+            .catch((err) => {
+                console.log("Group stats unavailable:", err);
+                return null;
+            })
+            .then((g) => {
+                load.groupDone = true;
+                paintProgress();
+                return g;
+            });
         let me;
         try {
-            me = await fetchReady(`/me/wrapped${q}`, showProgress);
+            me = await fetchReady(`/me/wrapped${q}`, onMeProgress);
         } catch (err) {
             console.error("Wrapped failed:", err);
             fail("Couldn't build your year");
             return;
         }
+        load.meDone = true;
+        paintProgress();
         if (me.empty || !me.coverage || !me.coverage.points) {
             fail("No data for this year yet");
             document.getElementById("loadingNote").innerHTML = 'Once your phone reports a few trips, come back. <a href="/how-to-use">How to set it up</a>';
             return;
         }
         tz = me.tz || tz;
-        document.getElementById("loadingNote").textContent = "Adding up the group…";
-        const grp = await groupOrPending;
+        const grp = await groupP;
         buildPersonal(me);
-        if (grp === "pending") {
-            card("rose", `
-                <p class="wcard__kicker">Everyone</p>
-                <h2 class="wcard__title">The group totals are still adding up</h2>
-                <p class="wcard__lead">The server is working through everyone's year. Check back in a few minutes.</p>`);
-        } else {
-            buildGroup(grp);
-        }
+        buildGroup(grp);
         buildOutro(me);
+        document.getElementById("loaderFill").style.width = "100%";
+        storyReady = true;
+        document.getElementById("story").classList.remove("is-loading");
         render();
     }
 

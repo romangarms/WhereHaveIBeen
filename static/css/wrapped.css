@@ -825,3 +825,37 @@
     stroke-width: 1;
     stroke-dasharray: 2 2;
 }
+
+/* While the server computes there is nowhere to go: no arrows, no pointer. */
+.story.is-loading {
+    cursor: progress;
+}
+
+.story.is-loading .story__nav {
+    display: none;
+}
+
+/* A slow stage still shows life: a sheen runs along the filled part. */
+.loader__fill {
+    position: relative;
+    overflow: hidden;
+}
+
+.loader__fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(61, 107, 168, .45), transparent);
+    transform: translateX(-100%);
+    animation: wr-sheen 1.4s ease-in-out infinite;
+}
+
+@keyframes wr-sheen {
+    to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loader__fill::after {
+        animation: none;
+    }
+}
