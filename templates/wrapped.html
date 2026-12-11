@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+
+{% block title %}
+<title>Wrapped · WhereHaveIBeen</title>
+<link href="/static/css/wrapped.css" rel="stylesheet">
+{% endblock %}
+
+{% block bodyclass %}app-shell wrapped-shell{% endblock %}
+
+{% block main %}
+<main class="wrapped" id="wrapped">
+    <div class="story" id="story" aria-live="polite">
+        <div class="story__bars" id="storyBars"></div>
+
+        <div class="story__deck" id="storyDeck">
+            <section class="wcard wcard--loading is-active" id="loadingCard">
+                <div class="wcard__body">
+                    <p class="wcard__kicker">WhereHaveIBeen Wrapped</p>
+                    <h1 class="wcard__title" id="loadingTitle">Putting your year together…</h1>
+                    <div class="loader"><div class="loader__fill" id="loaderFill"></div></div>
+                    <p class="wcard__note" id="loadingNote">The first time takes a minute: the server reads every point you recorded this year.</p>
+                </div>
+            </section>
+        </div>
+
+        <button type="button" class="story__nav story__nav--prev" id="storyPrev" aria-label="Previous"></button>
+        <button type="button" class="story__nav story__nav--next" id="storyNext" aria-label="Next"></button>
+    </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>const WRAPPED_YEAR = {{ request.args.get('year', '')|tojson }};</script>
+<script src="/static/js/wrapped.js"></script>
+{% endblock %}

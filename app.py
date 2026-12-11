@@ -253,7 +253,7 @@ def get_locations():
 
 # Query parameters forwarded to the per-user endpoints. `user` is deliberately
 # not among them: the API only ever serves the authenticated account.
-ME_PARAMS = ("from", "to", "device", "buffer_m", "refresh")
+ME_PARAMS = ("from", "to", "device", "buffer_m", "refresh", "year")
 
 
 def _conditional_headers():
@@ -325,6 +325,28 @@ def me_track():
 @app.route("/me/heatmap")
 def me_heatmap():
     return _proxy_me("/api/me/heatmap")
+
+
+# ---------------------------------------------------------------------------
+# Year in review ("Wrapped")
+# ---------------------------------------------------------------------------
+@app.route("/wrapped")
+def wrapped_page():
+    """Story-style year in review: the account's own stats plus group totals."""
+    if not session.get("username"):
+        return redirect("/")
+    return render_template("wrapped.html")
+
+
+@app.route("/me/wrapped")
+def me_wrapped():
+    return _proxy_me("/api/me/wrapped")
+
+
+@app.route("/wrapped/group")
+def wrapped_group():
+    """Group totals for the year (sums and counts only, no usernames)."""
+    return _proxy_me("/api/wrapped/group")
 
 
 # ---------------------------------------------------------------------------

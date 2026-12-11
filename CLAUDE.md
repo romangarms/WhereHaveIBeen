@@ -37,6 +37,7 @@ Create a `.env` file with:
 - `drawOnMap.js` - Leaflet rendering of the server's corridors, flight lines and heat cells
 - `logIn.js` - Authentication handling
 - `progressBar.js` - Progress strip and reload-chip state
+- `wrapped.js` - `/wrapped` year-in-review story (cards built from `/me/wrapped` + `/wrapped/group`, polls on 202; styles in `static/css/wrapped.css`)
 - `statsPanel.js` - Stats ribbon; single source of truth for stat labels and unit formatting (imperial first, metric underneath)
 
 **Data Flow:**
@@ -194,6 +195,18 @@ is blocked. The proxy validates coordinates and caches tiles in memory.
 Forwarded query parameters: `from`, `to` (ISO 8601 UTC), `device`, `buffer_m`,
 `refresh`. No `user` parameter exists; the API serves the session's account
 only. `202` and `400` pass through; `401`/`403` upstream become `401` here.
+
+### Year in review ("Wrapped")
+
+| Endpoint | Proxies To | Description |
+|----------|------------|-------------|
+| `/wrapped` | — | Story page (login required) |
+| `/me/wrapped` | `/api/me/wrapped` | The session account's year; `year` forwarded |
+| `/wrapped/group` | `/api/wrapped/group` | Group totals only (no usernames, small groups withheld) |
+
+Both go through `_proxy_me`, so `202` (computing, with progress) passes
+through and the page polls. The page waits at most 10 s for group totals
+before showing a "still adding up" card instead.
 
 ### Google Maps Timeline import
 

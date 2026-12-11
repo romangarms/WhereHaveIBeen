@@ -52,6 +52,9 @@
         <div class="topbar__links">
             <a class="topbar__link{% if request.path == '/about' %} is-active{% endif %}" href="/about">About</a>
             <a class="topbar__link{% if request.path == '/how-to-use' %} is-active{% endif %}" href="/how-to-use">How to use</a>
+            {% if session.username %}
+            <a class="topbar__link topbar__link--wrapped{% if request.path == '/wrapped' %} is-active{% endif %}" href="/wrapped">Wrapped</a>
+            {% endif %}
         </div>
 
         {% if session.username %}
@@ -64,6 +67,7 @@
             <div class="user__menu" id="userMenuList" hidden>
                 <a class="user__item user__item--mobile" href="/about">About</a>
                 <a class="user__item user__item--mobile" href="/how-to-use">How to use</a>
+                <a class="user__item user__item--mobile" href="/wrapped">Wrapped</a>
                 <a class="user__item" href="/sign_out">Sign out</a>
             </div>
         </div>
