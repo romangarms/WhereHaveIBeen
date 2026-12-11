@@ -33,13 +33,21 @@
 			</dict>
 		</dict>
 	</dict>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Records your location in the background and uploads it to your WhereHaveIBeen account, so your map fills in without opening the app. Only while recording is turned on in Settings.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Shows where you are on the map and lets you zoom to it.</string>
+	<string>Shows where you are on the map, lets you zoom to it, and records your location to your WhereHaveIBeen account when you turn recording on.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Tags each recorded location as driving, walking or cycling, which your year in review uses to spot traffic.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
 		<false/>
 	</dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

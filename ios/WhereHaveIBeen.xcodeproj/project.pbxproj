@@ -10,6 +10,7 @@
 		0191FDDD943F55B78AA34A7A /* FitRegionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEAA22E0A8D19FD7C3D6A3B9 /* FitRegionTests.swift */; };
 		13B1676D419316B8657B86D5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 252D2A40CB882E10A7AA5CBA /* Assets.xcassets */; };
 		1B8277438E4BCB58D53EE7D6 /* aggregate.json in Resources */ = {isa = PBXBuildFile; fileRef = 4D7A157BF73C4DEA910F410F /* aggregate.json */; };
+		1CCDD614FF4AF3D8BE9063B2 /* OwnTracksMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2042C114FA0F5519D7E3CD83 /* OwnTracksMessage.swift */; };
 		1EC9AC439E930D48DD03F1A3 /* StatViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0646C08F3B37F56B7C165D4 /* StatViews.swift */; };
 		2203073A88764A14D0F5282F /* Credentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D41C7A498FBE852FB29A0A /* Credentials.swift */; };
 		36F6A98C9098E9E8C2DD3374 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C802FD72C43E8E1E9392A25B /* APIClient.swift */; };
@@ -18,6 +19,7 @@
 		3AF9595154AB26BFE6652BD5 /* KeychainCredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4209571AFBE8995533257DF /* KeychainCredentialStore.swift */; };
 		3CC17528EA4CFB2CA2935A93 /* MapStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE28C8A8647D94E608B1BAFF /* MapStyle.swift */; };
 		411D1DCB5DCA71B593DA1C3C /* MapScreenModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80AA313662BD113911B76F8F /* MapScreenModel.swift */; };
+		42A7F4297325745BB31A0927 /* LocationRecordingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20EC8DBC90CB781FBD4B3FA /* LocationRecordingTests.swift */; };
 		42FC6DE265A22E49BDCB8CBD /* LocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5C9C5FEAD3498139C09DAE7 /* LocationService.swift */; };
 		4524CE74B3EB4FEBF41D4DCD /* GeoJSONShapesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0CF9BFC3BFABB0819CA575B /* GeoJSONShapesTests.swift */; };
 		46B5ED746C05D446952D9631 /* DiskCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BFF39118CD5E82956477863 /* DiskCache.swift */; };
@@ -32,14 +34,19 @@
 		6F9D2FF49B24A3D0B2DC049B /* MapContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2920A3923123C865AC6DDC0 /* MapContainer.swift */; };
 		7BD9236738E965B47EB3D288 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33684E58184DA99720E5805D /* AppModel.swift */; };
 		8397C17034476A5C019D999A /* GeoJSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = 849AE25786E09FE3396A44D7 /* GeoJSON.swift */; };
+		8858449E44960D24F7C71B3F /* PubClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79EB560050F733F48695A848 /* PubClient.swift */; };
 		8903B722AD188F73E11F35D8 /* WhereHaveIBeenApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5274A64B532BC379FCD7EB30 /* WhereHaveIBeenApp.swift */; };
 		8A9CB8346C73DD71F67AA063 /* APIClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57A91221F2C541BAF72A3361 /* APIClientTests.swift */; };
 		96C7A8CE0722CC77147AEAE1 /* GeoJSONShapes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3277941A3E9E53EB330A4458 /* GeoJSONShapes.swift */; };
 		974CC5ACFCCD9D3A626E95BE /* Endpoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82887AAB3AFEF4B7A5DDAFF9 /* Endpoint.swift */; };
 		975261B3DDB95EBF985320A2 /* SettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 431842174D8F4504A3DC5BD4 /* SettingsScreen.swift */; };
+		9A8E6674DD116C171E714925 /* LocationOutbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 612110913B635ECCBA867905 /* LocationOutbox.swift */; };
+		9BA7DF77D65E31756DEA83B5 /* OwnTracksLicense.swift in Sources */ = {isa = PBXBuildFile; fileRef = 744D30DE0BD2917F8085CB19 /* OwnTracksLicense.swift */; };
 		9D52D1D8EB26C61DCF724AB8 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B2CBE5439ACE0C28B837F35 /* RootView.swift */; };
+		BCD7D52F22E03545B12F7FAA /* LocationRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 825CEBC49F4B67ED67479925 /* LocationRecorder.swift */; };
 		CA1F64656BEC4E9DDB3B51C7 /* StatFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23E8AD215F832D65D38C2065 /* StatFormatter.swift */; };
 		DC43BA09DA4F82840B4AC26F /* StatFormatterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D447FAC48F1157AE186D4FE8 /* StatFormatterTests.swift */; };
+		E17F7CB1CC2DDE58B23124C5 /* RecordingSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6BB4D83C636E2F7E5F3D4A6 /* RecordingSection.swift */; };
 		E1BAC38503FF1DD8F71543FD /* HeatGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0403DD6776EA985FBD2F4C0A /* HeatGrid.swift */; };
 		E58EBB23B89B1B1D1190FB38 /* HeatmapOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB811C1D0CFF501A05BDF7E /* HeatmapOverlay.swift */; };
 		E67719039A86F6B3C58F93A1 /* heatmap.json in Resources */ = {isa = PBXBuildFile; fileRef = 5D2F4026C23C4142320642AC /* heatmap.json */; };
@@ -65,6 +72,7 @@
 		046DAB47582A628FD762CC58 /* HeatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeatTests.swift; sourceTree = "<group>"; };
 		06E2F7C4294CD93AC53BF6D7 /* DateRangeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateRangeTests.swift; sourceTree = "<group>"; };
 		152C95527BA0D7900819B7E7 /* MapControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapControls.swift; sourceTree = "<group>"; };
+		2042C114FA0F5519D7E3CD83 /* OwnTracksMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnTracksMessage.swift; sourceTree = "<group>"; };
 		23E8AD215F832D65D38C2065 /* StatFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatFormatter.swift; sourceTree = "<group>"; };
 		252D2A40CB882E10A7AA5CBA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2B2CBE5439ACE0C28B837F35 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
@@ -79,17 +87,22 @@
 		54D4B28CA65BDE8F0AD83D1C /* MapScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapScreen.swift; sourceTree = "<group>"; };
 		57A91221F2C541BAF72A3361 /* APIClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClientTests.swift; sourceTree = "<group>"; };
 		5D2F4026C23C4142320642AC /* heatmap.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = heatmap.json; sourceTree = "<group>"; };
+		612110913B635ECCBA867905 /* LocationOutbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationOutbox.swift; sourceTree = "<group>"; };
 		662D4D13E87522A2012D46A4 /* StatsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsScreen.swift; sourceTree = "<group>"; };
 		6BFF39118CD5E82956477863 /* DiskCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskCache.swift; sourceTree = "<group>"; };
 		6E73717E4C22520228AD0C85 /* MapOverlaySet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapOverlaySet.swift; sourceTree = "<group>"; };
+		744D30DE0BD2917F8085CB19 /* OwnTracksLicense.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnTracksLicense.swift; sourceTree = "<group>"; };
 		7490DC99C81B3A5FCF0FED97 /* devices.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = devices.json; sourceTree = "<group>"; };
+		79EB560050F733F48695A848 /* PubClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PubClient.swift; sourceTree = "<group>"; };
 		7D11C7EC5051BB46EE1E0750 /* WhereHaveIBeen.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = WhereHaveIBeen.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		80AA313662BD113911B76F8F /* MapScreenModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapScreenModel.swift; sourceTree = "<group>"; };
+		825CEBC49F4B67ED67479925 /* LocationRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationRecorder.swift; sourceTree = "<group>"; };
 		82887AAB3AFEF4B7A5DDAFF9 /* Endpoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Endpoint.swift; sourceTree = "<group>"; };
 		82D521620D0B71744EC28559 /* track.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = track.json; sourceTree = "<group>"; };
 		849AE25786E09FE3396A44D7 /* GeoJSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeoJSON.swift; sourceTree = "<group>"; };
 		8B2FEC6728CFB86DF53E56CC /* WhereHaveIBeenTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = WhereHaveIBeenTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		98300D9715901F5FD068768C /* EveryoneScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EveryoneScreen.swift; sourceTree = "<group>"; };
+		A20EC8DBC90CB781FBD4B3FA /* LocationRecordingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationRecordingTests.swift; sourceTree = "<group>"; };
 		A2920A3923123C865AC6DDC0 /* MapContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapContainer.swift; sourceTree = "<group>"; };
 		AEAA22E0A8D19FD7C3D6A3B9 /* FitRegionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FitRegionTests.swift; sourceTree = "<group>"; };
 		BD6BD36134403D96D9E9020F /* TrackStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackStore.swift; sourceTree = "<group>"; };
@@ -99,6 +112,7 @@
 		D30F8B3880AEC9B6DE02EC75 /* TrackStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackStoreTests.swift; sourceTree = "<group>"; };
 		D4209571AFBE8995533257DF /* KeychainCredentialStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainCredentialStore.swift; sourceTree = "<group>"; };
 		D447FAC48F1157AE186D4FE8 /* StatFormatterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatFormatterTests.swift; sourceTree = "<group>"; };
+		D6BB4D83C636E2F7E5F3D4A6 /* RecordingSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingSection.swift; sourceTree = "<group>"; };
 		E0646C08F3B37F56B7C165D4 /* StatViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatViews.swift; sourceTree = "<group>"; };
 		E0CF9BFC3BFABB0819CA575B /* GeoJSONShapesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeoJSONShapesTests.swift; sourceTree = "<group>"; };
 		ED94C2254549F5FE86CFF9DE /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
@@ -189,6 +203,7 @@
 				AEAA22E0A8D19FD7C3D6A3B9 /* FitRegionTests.swift */,
 				E0CF9BFC3BFABB0819CA575B /* GeoJSONShapesTests.swift */,
 				046DAB47582A628FD762CC58 /* HeatTests.swift */,
+				A20EC8DBC90CB781FBD4B3FA /* LocationRecordingTests.swift */,
 				D447FAC48F1157AE186D4FE8 /* StatFormatterTests.swift */,
 				D30F8B3880AEC9B6DE02EC75 /* TrackStoreTests.swift */,
 			);
@@ -199,7 +214,12 @@
 			isa = PBXGroup;
 			children = (
 				39B81467736B7B24F8583B72 /* .gitkeep */,
+				612110913B635ECCBA867905 /* LocationOutbox.swift */,
+				825CEBC49F4B67ED67479925 /* LocationRecorder.swift */,
 				F5C9C5FEAD3498139C09DAE7 /* LocationService.swift */,
+				744D30DE0BD2917F8085CB19 /* OwnTracksLicense.swift */,
+				2042C114FA0F5519D7E3CD83 /* OwnTracksMessage.swift */,
+				79EB560050F733F48695A848 /* PubClient.swift */,
 			);
 			path = Location;
 			sourceTree = "<group>";
@@ -263,6 +283,7 @@
 		EAE57D48827C5FFD05C48E80 /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				D6BB4D83C636E2F7E5F3D4A6 /* RecordingSection.swift */,
 				431842174D8F4504A3DC5BD4 /* SettingsScreen.swift */,
 			);
 			path = Settings;
@@ -397,6 +418,7 @@
 				0191FDDD943F55B78AA34A7A /* FitRegionTests.swift in Sources */,
 				4524CE74B3EB4FEBF41D4DCD /* GeoJSONShapesTests.swift in Sources */,
 				FD3310D2F79C140982C59048 /* HeatTests.swift in Sources */,
+				42A7F4297325745BB31A0927 /* LocationRecordingTests.swift in Sources */,
 				DC43BA09DA4F82840B4AC26F /* StatFormatterTests.swift in Sources */,
 				531C01D1D5751461846D0459 /* TrackStoreTests.swift in Sources */,
 			);
@@ -419,6 +441,8 @@
 				E1BAC38503FF1DD8F71543FD /* HeatGrid.swift in Sources */,
 				E58EBB23B89B1B1D1190FB38 /* HeatmapOverlay.swift in Sources */,
 				3AF9595154AB26BFE6652BD5 /* KeychainCredentialStore.swift in Sources */,
+				9A8E6674DD116C171E714925 /* LocationOutbox.swift in Sources */,
+				BCD7D52F22E03545B12F7FAA /* LocationRecorder.swift in Sources */,
 				42FC6DE265A22E49BDCB8CBD /* LocationService.swift in Sources */,
 				6F9D2FF49B24A3D0B2DC049B /* MapContainer.swift in Sources */,
 				54446371ABC1D073BF5EA96C /* MapControls.swift in Sources */,
@@ -427,6 +451,10 @@
 				411D1DCB5DCA71B593DA1C3C /* MapScreenModel.swift in Sources */,
 				3CC17528EA4CFB2CA2935A93 /* MapStyle.swift in Sources */,
 				5EAEC9EC6FF1825A4A3D02D9 /* MockAPIClient.swift in Sources */,
+				9BA7DF77D65E31756DEA83B5 /* OwnTracksLicense.swift in Sources */,
+				1CCDD614FF4AF3D8BE9063B2 /* OwnTracksMessage.swift in Sources */,
+				8858449E44960D24F7C71B3F /* PubClient.swift in Sources */,
+				E17F7CB1CC2DDE58B23124C5 /* RecordingSection.swift in Sources */,
 				9D52D1D8EB26C61DCF724AB8 /* RootView.swift in Sources */,
 				975261B3DDB95EBF985320A2 /* SettingsScreen.swift in Sources */,
 				6A69DFE72445EE029E0AC276 /* SignInView.swift in Sources */,

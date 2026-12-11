@@ -228,6 +228,15 @@ upload or removal the page reloads all-time data; the API has dropped its
 cached entries so the first load recomputes behind `202`. An account with an
 import but no reporting device still gets a map instead of the setup guide.
 
+### iOS location recording
+
+The iOS app can record and upload location itself (`ios/WhereHaveIBeen/Services/Location/`,
+ported from OwnTracks iOS, MIT). It POSTs OwnTracks `location` messages to the
+recorder's `/pub` as device `whib-<suffix>`. The API treats `whib-*` devices as
+the primary source: on any UTC day one has a fix, the account's other devices
+are dropped for that day (track, heatmap, Wrapped, all-roads), so OwnTracks
+can keep running as a fallback without doubling anything.
+
 ### Frontend Authentication Flow
 
 ```

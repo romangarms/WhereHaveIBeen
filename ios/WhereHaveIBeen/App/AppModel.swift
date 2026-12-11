@@ -39,12 +39,14 @@ final class AppModel {
     let everyoneMap: MapScreenModel
     let isMock: Bool
     let initialTab: AppTab
+    let recorder: LocationRecorder?
 
-    init(api: any APIClientProtocol, credentials: any CredentialStore, store: TrackStore, isMock: Bool, initialTab: AppTab = .map, defaults: UserDefaults = .standard) {
+    init(api: any APIClientProtocol, credentials: any CredentialStore, store: TrackStore, isMock: Bool, recorder: LocationRecorder? = nil, initialTab: AppTab = .map, defaults: UserDefaults = .standard) {
         self.api = api
         self.credentials = credentials
         self.store = store
         self.isMock = isMock
+        self.recorder = recorder
         self.initialTab = initialTab
         mineMap = MapScreenModel(scope: .mine, store: store, defaults: defaults)
         everyoneMap = MapScreenModel(scope: .everyone, store: store, defaults: defaults)
@@ -53,13 +55,17 @@ final class AppModel {
     /// `--mock-api` serves the bundled fixtures; `--mock-signed-in` skips the form.
     /// `--tab <name>`, `--mode <routes|heatmap>` and `--flights` pick the first
     /// screen so screenshots can be scripted without tapping through the UI.
+    static func isMockLaunch(_ arguments: [String] = ProcessInfo.processInfo.arguments) -> Bool {
+        arguments.contains("--mock-api")
+    }
+
     static func fromLaunchArguments(_ arguments: [String] = ProcessInfo.processInfo.arguments) -> AppModel {
         func value(after flag: String) -> String? {
             guard let index = arguments.firstIndex(of: flag), index + 1 < arguments.count else { return nil }
             return arguments[index + 1]
         }
         let initialTab = value(after: "--tab").flatMap(AppTab.init(rawValue:)) ?? .map
-        if arguments.contains("--mock-api") {
+        if isMockLaunch(arguments) {
             let seeded = arguments.contains("--mock-signed-in") ? Credentials(username: "roman", password: "demo") : nil
             let credentials = InMemoryCredentialStore(seeded)
             let api = MockAPIClient()
@@ -77,7 +83,7 @@ final class AppModel {
         let credentials = KeychainCredentialStore()
         let api = APIClient(baseURL: { DeveloperSettings.baseURL })
         let store = TrackStore(api: api, credentials: credentials, cache: DiskCache())
-        return AppModel(api: api, credentials: credentials, store: store, isMock: false, initialTab: initialTab)
+        return AppModel(api: api, credentials: credentials, store: store, isMock: false, recorder: .shared, initialTab: initialTab)
     }
 
     var username: String? {
@@ -112,6 +118,7 @@ final class AppModel {
     }
 
     func signOut() async {
+        await recorder?.signOut()
         try? await credentials.clear()
         await store.clearAll()
         mineMap.reset()

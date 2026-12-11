@@ -32,6 +32,23 @@ which serves the fixtures in `WhereHaveIBeen/Resources/Fixtures/` through
 sign-in form; the password `wrong` is rejected, anything else is accepted.
 A refresh in mock mode answers `computing` once so the progress banner shows.
 
+## Location recording
+
+Settings → Recording turns on background recording, ported from the OwnTracks
+iOS app (MIT; the license ships in Settings → About). The modes match
+OwnTracks: **Significant changes** (significant-change monitoring + visits)
+and **Every move** (continuous updates, published every 200 m plus a 3-minute
+timer, OwnTracks' HTTP defaults). Each fix becomes an OwnTracks `location`
+message, is queued on disk (`Application Support/WhereHaveIBeen/outbox/`) and
+POSTed oldest first to `https://mini.romangarms.com/pub` with Basic auth and
+`X-Limit-D: whib-<suffix>`. Uploads always go to production, even with
+**Use local API** on.
+
+The `whib-` prefix is what the API keys on: on any UTC day a `whib-*` device
+has a fix, the account's other devices (OwnTracks) are ignored for that day,
+so running both apps doesn't double anything and OwnTracks covers the days the
+app missed. Background recording needs location access set to **Always**.
+
 ## Local API
 
 Debug builds have a **Use local API** toggle in Settings that points the client

@@ -29,6 +29,10 @@ struct SettingsScreen: View {
                     }
                 }
 
+                if let recorder = app.recorder {
+                    RecordingSection(recorder: recorder)
+                }
+
                 Section("Map") {
                     BufferStepper(bufferM: $mineMap.configuration.bufferM)
                 }
@@ -43,6 +47,7 @@ struct SettingsScreen: View {
                 Section("About") {
                     LabeledContent("Version", value: Self.version)
                     Link("Open the web app", destination: AppModel.webAppURL)
+                    NavigationLink("OwnTracks license") { OwnTracksLicenseView() }
                 }
 
                 #if DEBUG
@@ -62,7 +67,7 @@ struct SettingsScreen: View {
                     Task { await app.signOut() }
                 }
             } message: {
-                Text("This removes your saved credentials and cached maps from this phone.")
+                Text("This removes your saved credentials and cached maps from this phone, stops recording and discards locations not yet uploaded.")
             }
             .task { await app.refreshCacheSize() }
             .onChange(of: mineMap.configuration) { previous, _ in

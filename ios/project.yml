@@ -39,7 +39,11 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
-        NSLocationWhenInUseUsageDescription: Shows where you are on the map and lets you zoom to it.
+        NSLocationWhenInUseUsageDescription: Shows where you are on the map, lets you zoom to it, and records your location to your WhereHaveIBeen account when you turn recording on.
+        NSLocationAlwaysAndWhenInUseUsageDescription: Records your location in the background and uploads it to your WhereHaveIBeen account, so your map fills in without opening the app. Only while recording is turned on in Settings.
+        NSMotionUsageDescription: Tags each recorded location as driving, walking or cycling, which your year in review uses to spot traffic.
+        UIBackgroundModes:
+          - location
         NSAppTransportSecurity:
           NSExceptionDomains:
             localhost:
