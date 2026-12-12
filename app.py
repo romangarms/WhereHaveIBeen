@@ -81,7 +81,10 @@ def sign_out():
 @app.route("/login", methods=["POST", "GET"])
 def login():
     if request.method == "POST":
-        username = request.form["username"]
+        # Browser autofill can add a trailing space; usernames never contain
+        # whitespace. The password is sent as typed: the API tries it exactly
+        # first and then trimmed, so a password saved with a space still works.
+        username = request.form["username"].strip()
         password = request.form["password"]
 
         # Validate credentials against OwnTracks before storing in session
@@ -114,7 +117,8 @@ def register():
     try:
         data = request.get_json()
         username = data.get("username", "").strip() if data else ""
-        password = data.get("password", "") if data else ""
+        # Trimmed to match the API, which stores the trimmed password.
+        password = data.get("password", "").strip() if data else ""
 
         if not username or not re.match(r'^[a-zA-Z0-9-]{3,20}$', username):
             return jsonify({"error": "Username must be 3-20 characters (letters, numbers, and hyphens)."}), 400

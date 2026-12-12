@@ -251,8 +251,8 @@ def _trmnl_credentials():
     be tested locally just by being signed in.
     """
     auth = request.authorization
-    if auth and auth.username:
-        return auth.username, auth.password
+    if auth and auth.username and auth.username.strip():
+        return auth.username.strip(), auth.password
     if session.get("username"):
         return session.get("username"), session.get("password")
     return None, None
