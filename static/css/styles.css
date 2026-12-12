@@ -230,6 +230,13 @@ body.app-shell {
     background: rgba(255, 255, 255, .22);
 }
 
+/* Phones only: the name and chevron are hidden there, so a ☰ shows the
+   initials open a menu (About, How to use, Wrapped, Sign out). */
+.user__burger {
+    display: none;
+    flex-shrink: 0;
+}
+
 .avatar {
     display: flex;
     align-items: center;
@@ -1657,6 +1664,9 @@ code {
 
 .demo-map {
     position: relative;
+    /* Own stacking context, so Leaflet's z-indexed panes (400+) stay under
+       the top bar's menu (z-index 30) like the main map's .stage does. */
+    z-index: 0;
     height: 52vh;
     min-height: 320px;
     margin-bottom: 24px;
@@ -1695,8 +1705,14 @@ code {
     }
 
     .user__btn {
-        padding: 0;
-        background: none;
+        gap: 8px;
+        padding: 4px 4px 4px 9px;
+        background: rgba(255, 255, 255, .14);
+        border-radius: 6px;
+    }
+
+    .user__burger {
+        display: block;
     }
 
     .user__name,
