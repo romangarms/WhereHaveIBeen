@@ -233,9 +233,13 @@ import but no reporting device still gets a map instead of the setup guide.
 The iOS app can record and upload location itself (`ios/WhereHaveIBeen/Services/Location/`,
 ported from OwnTracks iOS, MIT). It POSTs OwnTracks `location` messages to the
 recorder's `/pub` as device `whib-<suffix>`. The API treats `whib-*` devices as
-the primary source: on any UTC day one has a fix, the account's other devices
-are dropped for that day (track, heatmap, Wrapped, all-roads), so OwnTracks
-can keep running as a fallback without doubling anything.
+the primary source: in any UTC hour one has a fix, the account's other devices
+are dropped for that hour (track, heatmap, Wrapped, all-roads), so OwnTracks
+can keep running as a fallback without doubling anything and fills the hours
+the app missed. OwnTracks fixes join the all-time map about 30 min after their
+hour ends, so the app has time to upload into that hour first. In move mode the
+app keeps significant-change and visit monitoring on alongside continuous
+updates, so iOS relaunches it if it is terminated (not if force-quit).
 
 ### Frontend Authentication Flow
 

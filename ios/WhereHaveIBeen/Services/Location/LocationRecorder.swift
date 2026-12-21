@@ -143,8 +143,12 @@ final class LocationRecorder: NSObject {
             manager.distanceFilter = kCLDistanceFilterNone
             manager.desiredAccuracy = kCLLocationAccuracyBest
             manager.startUpdatingLocation()
-            manager.stopMonitoringSignificantLocationChanges()
-            manager.stopMonitoringVisits()
+            // Continuous updates die with the process, and only these two
+            // relaunch a terminated app, which then resumes move mode from
+            // `start()`. Without them a night-time termination stops
+            // recording until the app is next opened.
+            manager.startMonitoringSignificantLocationChanges()
+            manager.startMonitoringVisits()
             let timer = Timer(timeInterval: Self.moveMinInterval, repeats: true) { [weak self] _ in
                 MainActor.assumeIsolated { self?.moveTimerFired() }
             }
