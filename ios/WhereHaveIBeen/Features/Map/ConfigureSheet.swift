@@ -119,7 +119,7 @@ struct ConfigureSheet: View {
 struct BufferStepper: View {
     @Binding var bufferM: Int
     /// 0.1 mi in metres.
-    private let stepM = 161
+    private let stepM = 161.0
 
     var body: some View {
         Stepper {
@@ -130,9 +130,19 @@ struct BufferStepper: View {
                     .foregroundStyle(.secondary)
             }
         } onIncrement: {
-            bufferM = min(MapConfiguration.bufferRangeM.upperBound, bufferM + stepM)
+            step(to: (offset / stepM).rounded(.down) + 1)
         } onDecrement: {
-            bufferM = max(MapConfiguration.bufferRangeM.lowerBound, bufferM - stepM)
+            step(to: (offset / stepM).rounded(.up) - 1)
         }
+    }
+
+    private var offset: Double { Double(bufferM - MapConfiguration.defaultBufferM) }
+
+    /// Steps sit on a grid through the default so stepping away and back, even
+    /// via a clamped end, returns to widths that are already cached.
+    private func step(to index: Double) {
+        let range = MapConfiguration.bufferRangeM
+        let target = MapConfiguration.defaultBufferM + Int(index * stepM)
+        bufferM = min(range.upperBound, max(range.lowerBound, target))
     }
 }

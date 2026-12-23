@@ -153,10 +153,6 @@ final class MapScreenModel {
     /// The flights toggle is a view flag read by the map directly, so only changes
     /// that alter what the server is asked for trigger a load.
     func configurationChanged(from previous: MapConfiguration) {
-        if previous.bufferM != configuration.bufferM {
-            let store = store
-            Task { await store.invalidateTracks() }
-        }
         guard previous.mode != configuration.mode || previous.trackRequest != configuration.trackRequest else { return }
         reload(refresh: false)
     }
