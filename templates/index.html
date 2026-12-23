@@ -502,10 +502,14 @@
 
     // ---- Buffer size -------------------------------------------------------
 
-    const BUFFER_STEP_MI = 0.1;
-    const BUFFER_MIN_MI = 0.1;
-    // The server clamps the corridor at 5000 m.
-    const BUFFER_MAX_MI = 3.1;
+    // Steps sit on a grid through the default (0.1 mi apart) so stepping away
+    // and back asks for the exact width the server already has cached. The iOS
+    // app uses the same grid.
+    const BUFFER_DEFAULT_M = 500;
+    const BUFFER_STEP_M = 161;
+    // The server clamps the corridor to this range.
+    const BUFFER_MIN_M = 100;
+    const BUFFER_MAX_M = 5000;
     let bufferApplyTimer = null;
 
     function getBufferKm() {
@@ -523,10 +527,10 @@
     }
 
     function stepBuffer(direction) {
-        const currentMi = getBufferKm() / KM_PER_MI;
-        let nextMi = Math.round((currentMi + direction * BUFFER_STEP_MI) / BUFFER_STEP_MI) * BUFFER_STEP_MI;
-        nextMi = Math.min(BUFFER_MAX_MI, Math.max(BUFFER_MIN_MI, nextMi));
-        const nextKm = Math.round(nextMi * KM_PER_MI * 1000) / 1000;
+        const steps = (Math.round(getBufferKm() * 1000) - BUFFER_DEFAULT_M) / BUFFER_STEP_M;
+        const nextStep = direction > 0 ? Math.floor(steps) + 1 : Math.ceil(steps) - 1;
+        const nextM = BUFFER_DEFAULT_M + nextStep * BUFFER_STEP_M;
+        const nextKm = Math.min(BUFFER_MAX_M, Math.max(BUFFER_MIN_M, nextM)) / 1000;
         if (nextKm === getBufferKm()) return;
 
         document.getElementById('circleSize').value = nextKm;
