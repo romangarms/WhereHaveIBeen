@@ -71,17 +71,6 @@
                 <div class="cfg__body">
                     <div class="cfg__pane" id="cfgPaneData">
                         <div>
-                            <div class="field__head">
-                                <h5 class="field__label">Device</h5>
-                                <span class="field__meta" id="deviceCount">0 reporting</span>
-                            </div>
-                            <div class="device-chips" id="deviceChips">
-                                <span class="field__meta">No devices have reported yet.</span>
-                            </div>
-                            <select id="deviceBox" hidden onchange="resetMap()"></select>
-                        </div>
-
-                        <div>
                             <h5 class="field__label">Time frame</h5>
                             <div class="range" id="rangeSeg">
                                 <button type="button" class="range__btn is-active" data-range="all" onclick="loadAllTimeData()">All time</button>
@@ -476,62 +465,6 @@
         if (!inside) closeConfig();
     });
 
-    // ---- Devices -----------------------------------------------------------
-
-    const DEVICE_STORAGE_KEY = 'whib_device';
-
-    function deviceIcon(name) {
-        if (/laptop|mac|pc|desktop|book/i.test(name)) {
-            return '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"></rect><line x1="7" y1="20" x2="17" y2="20"></line></svg>';
-        }
-        return '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"></rect><line x1="12" y1="18" x2="12" y2="18"></line></svg>';
-    }
-
-    function restoreDeviceSelection() {
-        const select = document.getElementById('deviceBox');
-        const saved = localStorage.getItem(DEVICE_STORAGE_KEY);
-        if (saved && Array.from(select.options).some(o => o.value === saved)) {
-            select.value = saved;
-        }
-        if (select.value) localStorage.setItem(DEVICE_STORAGE_KEY, select.value);
-    }
-
-    function renderDeviceChips() {
-        const select = document.getElementById('deviceBox');
-        const container = document.getElementById('deviceChips');
-        const options = Array.from(select.options);
-        container.innerHTML = '';
-        document.getElementById('deviceCount').textContent = options.length + ' reporting';
-
-        if (options.length === 0) {
-            const empty = document.createElement('span');
-            empty.className = 'field__meta';
-            empty.textContent = 'No devices have reported yet.';
-            container.appendChild(empty);
-            return;
-        }
-
-        options.forEach(option => {
-            const chip = document.createElement('button');
-            chip.type = 'button';
-            chip.className = 'device-chip' + (option.value === select.value ? ' is-active' : '');
-            chip.innerHTML = deviceIcon(option.value);
-            chip.append(option.value);
-            chip.addEventListener('click', () => selectDevice(option.value));
-            container.appendChild(chip);
-        });
-    }
-
-    function selectDevice(device) {
-        const select = document.getElementById('deviceBox');
-        if (select.value === device) return;
-        select.value = device;
-        localStorage.setItem(DEVICE_STORAGE_KEY, device);
-        renderDeviceChips();
-        syncConfigChip();
-        resetMap();
-    }
-
     // ---- Time frame --------------------------------------------------------
 
     const TIMEFRAME_LABELS = {
@@ -551,10 +484,9 @@
     }
 
     function syncConfigChip() {
-        const device = document.getElementById('deviceBox').value || 'No device';
         const range = TIMEFRAME_LABELS[activeTimeframe] || TIMEFRAME_LABELS.custom;
         document.getElementById('configRange').textContent = range;
-        document.getElementById('ribbonScope').textContent = range + ' · ' + device;
+        document.getElementById('ribbonScope').textContent = range;
     }
 
     function onDateRangeEdited() {
@@ -862,22 +794,19 @@
                 return;
             }
 
-            restoreDeviceSelection();
-            renderDeviceChips();
             syncConfigChip();
 
             // Logged in, but no device has reported any data yet. This is the
             // typical state for a brand-new account that hasn't pointed the
             // OwnTracks app at the server — surface the setup guide instead of
             // trying to draw an empty map. Imported history counts as data.
-            const hasDevices = document.getElementById('deviceBox').options.length > 0;
-            if (!hasDevices && !(await loadImports()).length) {
+            if (!hasReportingDevice && !(await loadImports()).length) {
                 closeForm();
                 finishProgressBar("No devices have reported yet");
                 showSetupGuide();
                 return;
             }
-            if (hasDevices) loadImports();
+            if (hasReportingDevice) loadImports();
 
             runTasks();
         });

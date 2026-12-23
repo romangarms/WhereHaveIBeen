@@ -60,7 +60,7 @@ struct MapScreen: View {
             }
         }
         .sheet(isPresented: $showConfigure) {
-            ConfigureSheet(model: model, devices: app.devices)
+            ConfigureSheet(model: model)
                 .presentationDetents([.medium, .large])
         }
         .alert("Location access is off", isPresented: $locationDenied) {
@@ -96,7 +96,7 @@ struct MapScreen: View {
     }
 
     private func subtitle(_ model: MapScreenModel) -> String {
-        var parts = [model.configuration.range.title, model.configuration.device ?? "All devices"]
+        var parts = [model.configuration.range.title]
         if let freshness = model.freshnessText { parts.append(freshness) }
         return parts.joined(separator: " · ")
     }

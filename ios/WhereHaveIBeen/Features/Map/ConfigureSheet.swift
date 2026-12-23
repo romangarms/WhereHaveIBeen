@@ -31,15 +31,13 @@ enum RangeChoice: Hashable, Identifiable {
 
 struct ConfigureSheet: View {
     @Bindable var model: MapScreenModel
-    var devices: [String]
     @Environment(\.dismiss) private var dismiss
     @State private var rangeChoice: RangeChoice
     @State private var customFrom: Date
     @State private var customTo: Date
 
-    init(model: MapScreenModel, devices: [String]) {
+    init(model: MapScreenModel) {
         self.model = model
-        self.devices = devices
         let range = model.configuration.range
         _rangeChoice = State(initialValue: RangeChoice(range))
         if case .custom(let from, let to) = range {
@@ -55,14 +53,6 @@ struct ConfigureSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    if devices.count > 1 {
-                        Picker("Device", selection: $model.configuration.device) {
-                            Text("All devices").tag(String?.none)
-                            ForEach(devices, id: \.self) { device in
-                                Text(device).tag(Optional(device))
-                            }
-                        }
-                    }
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Time frame")
                         Picker("Time frame", selection: $rangeChoice) {

@@ -3,7 +3,6 @@ import Foundation
 struct TrackQuery: Sendable, Hashable {
     var from: Date?
     var to: Date?
-    var device: String?
     var bufferM: Int
     var refresh = false
 }
@@ -11,7 +10,6 @@ struct TrackQuery: Sendable, Hashable {
 struct HeatmapQuery: Sendable, Hashable {
     var from: Date?
     var to: Date?
-    var device: String?
     var refresh = false
 }
 
@@ -41,13 +39,11 @@ enum Endpoint: Sendable, Hashable {
         case .track(let q):
             add("from", q.from.map(Self.format))
             add("to", q.to.map(Self.format))
-            add("device", q.device)
             add("buffer_m", String(q.bufferM))
             add("refresh", q.refresh ? "1" : nil)
         case .heatmap(let q):
             add("from", q.from.map(Self.format))
             add("to", q.to.map(Self.format))
-            add("device", q.device)
             add("refresh", q.refresh ? "1" : nil)
         case .aggregateRoads(let refresh):
             add("refresh", refresh ? "1" : nil)

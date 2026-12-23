@@ -80,8 +80,6 @@ function changeDateRange(timeframe) {
  */
 function buildTrackQuery({ includeBuffer = true, refresh = false } = {}) {
     const params = new URLSearchParams();
-    const device = document.getElementById('deviceBox').value;
-    if (device) params.set('device', device);
     if (typeof isAllTimeQuery !== 'function' || !isAllTimeQuery()) {
         const from = toUTCISOString('startBox');
         const to = toUTCISOString('endBox');

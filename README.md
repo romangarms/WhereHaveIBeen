@@ -41,7 +41,7 @@ WhereHaveIBeen is a web app to display your OwnTracks location history. It joins
 <br>
 
 ![Filters](screenshots/Filters.png)
-### Choose what data to show! WhereHaveIBeen supports multiple OwnTracks users and devices, as well as filtering down by time frame.
+### Choose what data to show! WhereHaveIBeen supports multiple OwnTracks users, combines all of your devices automatically, and can filter down by time frame.
 
 <br>
 <br>

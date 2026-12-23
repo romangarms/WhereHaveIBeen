@@ -1,5 +1,6 @@
 let loggedIn = false;
 let currentUsername = '';
+let hasReportingDevice = false;
 
 /**
  * Toggle password visibility for a password input field
@@ -50,26 +51,10 @@ async function getUsersAndDevices() {
 
         const data = await response.json(); // Parse the JSON from the response
 
-        // Populate device dropdown and store username for cache key
-        let select = document.getElementById("deviceBox");
-        select.innerHTML = '';
-
-        data.forEach(entry => {
-            if (entry.username) {
-                currentUsername = entry.username;
-            }
-            if (entry.device) {
-                const el = document.createElement("option");
-                el.textContent = entry.device;
-                el.value = entry.device;
-                select.appendChild(el);
-            }
-        });
+        hasReportingDevice = data.some(entry => entry.device);
+        const named = data.find(entry => entry.username);
+        if (named) currentUsername = named.username;
         loggedIn = true;
-
-        if (typeof renderDeviceChips === 'function') {
-            renderDeviceChips();
-        }
 
         return 0;  // Return 0 if everything is successful
 

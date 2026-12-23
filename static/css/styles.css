@@ -578,37 +578,6 @@ body.mode-heatmap #flightsChip {
     color: var(--ink-3);
 }
 
-.device-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.device-chip {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding: 8px 12px;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--ink);
-    background: #fff;
-    border: 2px solid var(--ink);
-    cursor: pointer;
-}
-
-.device-chip:hover {
-    background: var(--surface-2);
-}
-
-.device-chip.is-active,
-.device-chip.is-active:hover {
-    font-weight: 700;
-    color: #fff;
-    background: var(--blue);
-    border-color: var(--blue);
-}
-
 .range {
     display: flex;
     margin-bottom: 10px;

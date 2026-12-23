@@ -46,18 +46,18 @@ struct DateRangeTests {
         #expect(custom.cacheKey == "custom-100-200")
     }
 
-    @Test func trackAndHeatmapKeysIncludeDeviceAndBuffer() {
-        let track = TrackRequest(range: .preset(.month), device: "phone", bufferM: 800)
-        #expect(CacheKey.track(track) == "track|month|phone|800")
-        let allDevices = TrackRequest(range: .preset(.all), device: nil, bufferM: 500)
-        #expect(CacheKey.track(allDevices) == "track|all|all|500")
-        #expect(CacheKey.heatmap(HeatmapRequest(range: .preset(.hours48), device: nil)) == "heatmap|48h|all")
+    @Test func trackAndHeatmapKeysIncludeRangeAndBuffer() {
+        let track = TrackRequest(range: .preset(.month), bufferM: 800)
+        #expect(CacheKey.track(track) == "track|month|800")
+        let allTime = TrackRequest(range: .preset(.all), bufferM: 500)
+        #expect(CacheKey.track(allTime) == "track|all|500")
+        #expect(CacheKey.heatmap(HeatmapRequest(range: .preset(.hours48))) == "heatmap|48h")
         #expect(CacheKey.track(track).hasPrefix(CacheKey.trackPrefix))
     }
 
     @Test func endpointQueryUsesISO8601AndOmitsUnsetParameters() throws {
         let from = Date(timeIntervalSince1970: 1_722_470_400)
-        let query = TrackQuery(from: from, to: nil, device: nil, bufferM: 500, refresh: true)
+        let query = TrackQuery(from: from, to: nil, bufferM: 500, refresh: true)
         let url = Endpoint.track(query).url(baseURL: APIClient.productionBaseURL)
         let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
         #expect(url.path() == "/api/me/track")

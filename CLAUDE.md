@@ -180,7 +180,7 @@ server-side and grayscaled in the markup for e-ink. Tiles are served through a
 is blocked. The proxy validates coordinates and caches tiles in memory.
 
 **Query Parameters:** `days` (default 30), `tz` (IANA, default
-`America/Los_Angeles`), `device` (optional filter), `basemap` (`osm` default, or
+`America/Los_Angeles`), `basemap` (`osm` default, or
 `none` for line-only), `w`/`h` (map area px, default 800×400 — must match the SVG
 `viewBox` in the markup).
 
@@ -192,9 +192,10 @@ is blocked. The proxy validates coordinates and caches tiles in memory.
 | `/me/heatmap` | `/api/me/heatmap` | Visit-frequency grid `[gx, gy, count]` |
 | `/all-roads` | `/api/aggregate-roads` | Anonymised all-users shape with `area_km2` etc. |
 
-Forwarded query parameters: `from`, `to` (ISO 8601 UTC), `device`, `buffer_m`,
+Forwarded query parameters: `from`, `to` (ISO 8601 UTC), `buffer_m`,
 `refresh`. No `user` parameter exists; the API serves the session's account
-only. `202` and `400` pass through; `401`/`403` upstream become `401` here.
+only. There is no device choice either: the API merges the account's devices,
+using the one with the most accurate fixes in each UTC hour. `202` and `400` pass through; `401`/`403` upstream become `401` here.
 
 ### Year in review ("Wrapped")
 
@@ -223,7 +224,7 @@ imported points are on the map and how many were skipped. The API parses the
 file (phone "Export Timeline data" JSON or Takeout `Records.json`), folds the
 points into the same server-side track as the devices, and skips any UTC day
 that has an OwnTracks fix, so OwnTracks data always wins on overlap. An import
-belongs to the account and shows regardless of the selected device. After an
+belongs to the account. After an
 upload or removal the page reloads all-time data; the API has dropped its
 cached entries so the first load recomputes behind `202`. An account with an
 import but no reporting device still gets a map instead of the setup guide.
@@ -232,12 +233,11 @@ import but no reporting device still gets a map instead of the setup guide.
 
 The iOS app can record and upload location itself (`ios/WhereHaveIBeen/Services/Location/`,
 ported from OwnTracks iOS, MIT). It POSTs OwnTracks `location` messages to the
-recorder's `/pub` as device `whib-<suffix>`. The API treats `whib-*` devices as
-the primary source: in any UTC hour one has a fix, the account's other devices
-are dropped for that hour (track, heatmap, Wrapped, all-roads), so OwnTracks
-can keep running as a fallback without doubling anything and fills the hours
-the app missed. OwnTracks fixes join the all-time map about 30 min after their
-hour ends, so the app has time to upload into that hour first. In move mode the
+recorder's `/pub` as device `whib-<suffix>`. OwnTracks can keep running next to
+it: in each UTC hour the API uses whichever device has the most accurate fixes
+(ties go to `whib-*`) for the track, heatmap, Wrapped and all-roads, so nothing
+is doubled and either app fills the hours the other missed. The current hour
+shows right away and may switch source until 30 min after it ends. In move mode the
 app keeps significant-change and visit monitoring on alongside continuous
 updates, so iOS relaunches it if it is terminated (not if force-quit).
 

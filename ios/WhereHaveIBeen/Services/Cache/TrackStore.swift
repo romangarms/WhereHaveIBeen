@@ -51,13 +51,11 @@ enum DateRangeSelection: Sendable, Hashable, Codable {
 
 struct TrackRequest: Sendable, Hashable {
     var range: DateRangeSelection
-    var device: String?
     var bufferM: Int
 }
 
 struct HeatmapRequest: Sendable, Hashable {
     var range: DateRangeSelection
-    var device: String?
 }
 
 enum CacheKey {
@@ -66,11 +64,11 @@ enum CacheKey {
     static let everyone = "everyone"
 
     static func track(_ request: TrackRequest) -> String {
-        "\(trackPrefix)\(request.range.cacheKey)|\(request.device ?? "all")|\(request.bufferM)"
+        "\(trackPrefix)\(request.range.cacheKey)|\(request.bufferM)"
     }
 
     static func heatmap(_ request: HeatmapRequest) -> String {
-        "\(heatmapPrefix)\(request.range.cacheKey)|\(request.device ?? "all")"
+        "\(heatmapPrefix)\(request.range.cacheKey)"
     }
 }
 
@@ -108,7 +106,7 @@ actor TrackStore {
         let (from, to) = request.range.resolve(now: Date())
         let api = api
         return load(key: CacheKey.track(request)) { credentials, isPoll in
-            let query = TrackQuery(from: from, to: to, device: request.device, bufferM: request.bufferM, refresh: refresh && !isPoll)
+            let query = TrackQuery(from: from, to: to, bufferM: request.bufferM, refresh: refresh && !isPoll)
             return try await api.track(query, credentials: credentials)
         }
     }
@@ -117,7 +115,7 @@ actor TrackStore {
         let (from, to) = request.range.resolve(now: Date())
         let api = api
         return load(key: CacheKey.heatmap(request)) { credentials, isPoll in
-            let query = HeatmapQuery(from: from, to: to, device: request.device, refresh: refresh && !isPoll)
+            let query = HeatmapQuery(from: from, to: to, refresh: refresh && !isPoll)
             return try await api.heatmap(query, credentials: credentials)
         }
     }

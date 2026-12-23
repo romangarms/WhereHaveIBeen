@@ -79,6 +79,6 @@ struct RecordingSection: View {
         case .significant: "Records when you move about 500 m or arrive somewhere. Light on battery."
         case .move: "Records every 200 m and at least every 3 minutes while moving. Uses more battery."
         }
-        return mode + " On days this device has points, the map ignores your other devices."
+        return mode + " The map combines all your devices, using whichever recorded the most each hour."
     }
 }

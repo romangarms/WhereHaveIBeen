@@ -165,14 +165,13 @@ All optional:
 |-------|---------|---------|
 | `days` | `30` | Look-back window in days. Pass `all` (or `0`) for the whole history. Anything unset, empty, or unparseable falls back to `30` |
 | `tz` | `America/Los_Angeles` | IANA timezone for the date range label |
-| `device` | *(auto)* | Restrict to one OwnTracks device. Omitted, it auto-detects and merges all your devices (the recorder requires a device, so this is discovered via `/api/0/last`) |
 | `basemap` | `osm` | OpenStreetMap basemap behind the route. Pass `none` for a line-only screen |
 | `w` / `h` | `800` / `400` | Map drawing area in px (must match the SVG `viewBox` in the markup) |
 
-Example — 14 days, London time, one device:
+Example — 14 days, London time:
 
 ```
-https://<your-domain>/trmnl?days=14&tz=Europe/London&device=phone
+https://<your-domain>/trmnl?days=14&tz=Europe/London
 ```
 
 ## JSON returned by the endpoint

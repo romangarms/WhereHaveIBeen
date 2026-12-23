@@ -88,8 +88,7 @@ struct StatsScreen: View {
     }
 
     private func scopeLine(_ model: MapScreenModel) -> String {
-        let device = model.configuration.device ?? "All devices"
         let flights = model.configuration.flightsShown ? "flights included" : "flights excluded"
-        return "\(model.configuration.range.title) · \(device) · \(flights)"
+        return "\(model.configuration.range.title) · \(flights)"
     }
 }

@@ -39,7 +39,7 @@ struct TrackStoreTests {
         let api = ScriptedAPIClient(trackOutcomes: [.computing(retryAfter: 0.01), .computing(retryAfter: 0.01), .ready(track)])
         let cache = temporaryCache()
         let store = TrackStore(api: api, credentials: InMemoryCredentialStore(Credentials(username: "u", password: "p")), cache: cache)
-        let request = TrackRequest(range: .preset(.all), device: nil, bufferM: 500)
+        let request = TrackRequest(range: .preset(.all), bufferM: 500)
 
         #expect(await store.cachedTrack(request) == nil)
         var events: [String] = []
@@ -68,7 +68,7 @@ struct TrackStoreTests {
         let store = TrackStore(
             api: api, credentials: InMemoryCredentialStore(Credentials(username: "u", password: "p")),
             cache: temporaryCache(), pollTimeout: .milliseconds(30))
-        let request = TrackRequest(range: .preset(.week), device: "phone", bufferM: 500)
+        let request = TrackRequest(range: .preset(.week), bufferM: 500)
         await #expect(throws: APIError.timedOut) {
             for try await _ in await store.loadTrack(request, refresh: false) {}
         }
@@ -85,8 +85,8 @@ struct TrackStoreTests {
         let cache = temporaryCache()
         let track = try Fixtures.decode(TrackResponse.self, named: "track")
         let heatmap = try Fixtures.decode(HeatmapResponse.self, named: "heatmap")
-        let trackRequest = TrackRequest(range: .preset(.all), device: nil, bufferM: 500)
-        let heatRequest = HeatmapRequest(range: .preset(.all), device: nil)
+        let trackRequest = TrackRequest(range: .preset(.all), bufferM: 500)
+        let heatRequest = HeatmapRequest(range: .preset(.all))
         try await cache.write(CacheEntry(value: track, storedAt: .now), key: CacheKey.track(trackRequest))
         try await cache.write(CacheEntry(value: heatmap, storedAt: .now), key: CacheKey.heatmap(heatRequest))
 

@@ -44,10 +44,10 @@ POSTed oldest first to `https://mini.romangarms.com/pub` with Basic auth and
 `X-Limit-D: whib-<suffix>`. Uploads always go to production, even with
 **Use local API** on.
 
-The `whib-` prefix is what the API keys on: on any UTC day a `whib-*` device
-has a fix, the account's other devices (OwnTracks) are ignored for that day,
-so running both apps doesn't double anything and OwnTracks covers the days the
-app missed. Background recording needs location access set to **Always**.
+OwnTracks can keep running next to it. In each UTC hour the API uses whichever
+device has the most accurate fixes, so running both apps doesn't double
+anything and each covers the hours the other missed; the `whib-` prefix only
+breaks ties. Background recording needs location access set to **Always**.
 
 ## Local API
 

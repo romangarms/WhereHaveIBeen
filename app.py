@@ -257,7 +257,7 @@ def get_locations():
 
 # Query parameters forwarded to the per-user endpoints. `user` is deliberately
 # not among them: the API only ever serves the authenticated account.
-ME_PARAMS = ("from", "to", "device", "buffer_m", "refresh", "year")
+ME_PARAMS = ("from", "to", "buffer_m", "refresh", "year")
 
 
 def _conditional_headers():

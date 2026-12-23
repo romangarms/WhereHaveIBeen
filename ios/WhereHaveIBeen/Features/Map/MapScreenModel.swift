@@ -30,16 +30,15 @@ struct MapConfiguration: Sendable, Equatable, Codable {
 
     var mode: MapMode = .routes
     var range: DateRangeSelection = .preset(.all)
-    var device: String?
     var flightsShown = false
     var bufferM = defaultBufferM
 
     var trackRequest: TrackRequest {
-        TrackRequest(range: range, device: device, bufferM: bufferM)
+        TrackRequest(range: range, bufferM: bufferM)
     }
 
     var heatmapRequest: HeatmapRequest {
-        HeatmapRequest(range: range, device: device)
+        HeatmapRequest(range: range)
     }
 }
 
@@ -144,7 +143,7 @@ final class MapScreenModel {
     /// flights toggle restyle the same view, so they are left out.
     var viewKey: String {
         switch scope {
-        case .mine: "\(configuration.mode.rawValue)|\(configuration.range.cacheKey)|\(configuration.device ?? "all")"
+        case .mine: "\(configuration.mode.rawValue)|\(configuration.range.cacheKey)"
         case .everyone: "everyone"
         }
     }

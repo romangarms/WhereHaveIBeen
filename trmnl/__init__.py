@@ -284,20 +284,35 @@ def _trmnl_last_entries(username, password):
 
 def _trmnl_devices(username, password):
     """Device names for the user. The recorder's /api/0/locations 416s unless a
-    device is supplied, so we discover them here when the caller didn't pin one."""
+    device is supplied."""
     return [e["device"] for e in _trmnl_last_entries(username, password)
             if isinstance(e, dict) and e.get("device")]
 
 
+def _trmnl_merge_devices(by_device):
+    """One chronological track from features per device: in each UTC hour, the
+    device with the most fixes. The API's recorder.pick_sources does the same
+    for the map; the app's own whib-* device wins ties in both."""
+    best = {}
+    for device, features in by_device.items():
+        hours = {}
+        for f in features:
+            tst = (f.get("properties") or {}).get("tst", 0)
+            hours.setdefault(int(tst // 3600), {})[tst] = f
+        for hour, fixes in hours.items():
+            rank = (len(fixes), device.lower().startswith("whib-"), device)
+            if hour not in best or rank > best[hour][0]:
+                best[hour] = (rank, fixes)
+    return [fixes[tst] for _, (_, fixes) in sorted(best.items()) for tst in sorted(fixes)]
+
+
 def _trmnl_fetch_features(username, password, start, end, devices):
-    """Fetch GeoJSON features for a time window across one or more devices.
+    """Fetch GeoJSON features for a time window, merged across devices.
 
     The OwnTracks recorder returns 416 (not an empty list) when a device has no
-    records in the window, so treat that as "no data" rather than an error. When
-    several devices are merged, points are re-sorted chronologically so the drawn
-    track stays in order.
+    records in the window, so treat that as "no data" rather than an error.
     """
-    features = []
+    by_device = {}
     for device in devices:
         params = {
             "from": _trmnl_iso(start),
@@ -317,11 +332,9 @@ def _trmnl_fetch_features(username, password, start, end, devices):
         if response.status_code == 416:
             continue
         response.raise_for_status()
-        features.extend(response.json().get("features", []))
+        by_device[device] = response.json().get("features", [])
 
-    if len(devices) > 1:
-        features.sort(key=lambda f: (f.get("properties") or {}).get("tst", 0))
-    return features
+    return _trmnl_merge_devices(by_device)
 
 
 def _trmnl_latest_timestamp(username, password):
@@ -362,10 +375,7 @@ def _trmnl_payload(username, password):
     start = TRMNL_ALL_TIME_START if all_time else now - timedelta(days=days)
 
     try:
-        requested = request.args.get("device")
-        # The recorder needs a device; use the requested one, else every device
-        # the user has, so we don't silently miss a phone/tablet's history.
-        devices = [requested] if requested else _trmnl_devices(username, password)
+        devices = _trmnl_devices(username, password)
 
         features = _trmnl_fetch_features(username, password, start, end, devices)
         # If nothing was logged in the wall-clock window (e.g. you haven't driven
