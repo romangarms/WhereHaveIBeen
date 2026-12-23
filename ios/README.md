@@ -32,6 +32,15 @@ which serves the fixtures in `WhereHaveIBeen/Resources/Fixtures/` through
 sign-in form; the password `wrong` is rejected, anything else is accepted.
 A refresh in mock mode answers `computing` once so the progress banner shows.
 
+## Wrapped
+
+The banner on the Stats tab opens the year in review, a native version of the
+web app's `/wrapped` built from the same `/api/me/wrapped` and
+`/api/wrapped/group` responses. `WrappedStory` decides the cards and their
+wording, so a card added to `static/js/wrapped.js` needs adding there too.
+Through January it still shows the year that just ended. In mock mode,
+`--tab stats --wrapped <index>` opens it at one card.
+
 ## Location recording
 
 Settings → Recording turns on background recording, ported from the OwnTracks

@@ -31,6 +31,14 @@ actor MockAPIClient: APIClientProtocol {
         try await simulate(key: "aggregate", refresh: refresh)
     }
 
+    func wrapped(year: Int, credentials: Credentials) async throws -> FetchOutcome<WrappedYear> {
+        try await simulate(key: "wrapped", refresh: false)
+    }
+
+    func wrappedGroup(year: Int, credentials: Credentials) async throws -> FetchOutcome<WrappedGroup> {
+        try await simulate(key: "wrapped-group", refresh: false)
+    }
+
     private func simulate<Value: Decodable & Sendable>(key: String, refresh: Bool) async throws -> FetchOutcome<Value> {
         try await Task.sleep(for: .milliseconds(400))
         if refresh {

@@ -18,6 +18,8 @@ enum Endpoint: Sendable, Hashable {
     case track(TrackQuery)
     case heatmap(HeatmapQuery)
     case aggregateRoads(refresh: Bool)
+    case wrapped(year: Int)
+    case wrappedGroup(year: Int)
 
     var path: String {
         switch self {
@@ -25,6 +27,8 @@ enum Endpoint: Sendable, Hashable {
         case .track: "/api/me/track"
         case .heatmap: "/api/me/heatmap"
         case .aggregateRoads: "/api/aggregate-roads"
+        case .wrapped: "/api/me/wrapped"
+        case .wrappedGroup: "/api/wrapped/group"
         }
     }
 
@@ -47,6 +51,8 @@ enum Endpoint: Sendable, Hashable {
             add("refresh", q.refresh ? "1" : nil)
         case .aggregateRoads(let refresh):
             add("refresh", refresh ? "1" : nil)
+        case .wrapped(let year), .wrappedGroup(let year):
+            add("year", String(year))
         }
         return items
     }

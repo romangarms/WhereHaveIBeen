@@ -39,22 +39,25 @@ final class AppModel {
     let everyoneMap: MapScreenModel
     let isMock: Bool
     let initialTab: AppTab
+    let initialWrappedCard: Int?
     let recorder: LocationRecorder?
 
-    init(api: any APIClientProtocol, credentials: any CredentialStore, store: TrackStore, isMock: Bool, recorder: LocationRecorder? = nil, initialTab: AppTab = .map, defaults: UserDefaults = .standard) {
+    init(api: any APIClientProtocol, credentials: any CredentialStore, store: TrackStore, isMock: Bool, recorder: LocationRecorder? = nil, initialTab: AppTab = .map, initialWrappedCard: Int? = nil, defaults: UserDefaults = .standard) {
         self.api = api
         self.credentials = credentials
         self.store = store
         self.isMock = isMock
         self.recorder = recorder
         self.initialTab = initialTab
+        self.initialWrappedCard = initialWrappedCard
         mineMap = MapScreenModel(scope: .mine, store: store, defaults: defaults)
         everyoneMap = MapScreenModel(scope: .everyone, store: store, defaults: defaults)
     }
 
     /// `--mock-api` serves the bundled fixtures; `--mock-signed-in` skips the form.
     /// `--tab <name>`, `--mode <routes|heatmap>` and `--flights` pick the first
-    /// screen so screenshots can be scripted without tapping through the UI.
+    /// screen so screenshots can be scripted without tapping through the UI;
+    /// `--tab stats --wrapped <index>` opens Wrapped at one card.
     static func isMockLaunch(_ arguments: [String] = ProcessInfo.processInfo.arguments) -> Bool {
         arguments.contains("--mock-api")
     }
@@ -73,7 +76,8 @@ final class AppModel {
             let store = TrackStore(api: api, credentials: credentials, cache: cache)
             let defaults = UserDefaults(suiteName: "mock") ?? .standard
             defaults.removePersistentDomain(forName: "mock")
-            let model = AppModel(api: api, credentials: credentials, store: store, isMock: true, initialTab: initialTab, defaults: defaults)
+            let model = AppModel(api: api, credentials: credentials, store: store, isMock: true, initialTab: initialTab,
+                                 initialWrappedCard: value(after: "--wrapped").flatMap { Int($0) }, defaults: defaults)
             if let mode = value(after: "--mode").flatMap(MapMode.init(rawValue:)) {
                 model.mineMap.configuration.mode = mode
             }

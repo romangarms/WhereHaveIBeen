@@ -34,6 +34,7 @@ struct GlassIconButton: View {
     var accessibilityLabel: String
     var busy = false
     var action: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         Button(action: action) {
@@ -43,7 +44,7 @@ struct GlassIconButton: View {
                 } else {
                     Image(systemName: systemImage)
                         .font(.body.weight(.medium))
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(colorScheme == .dark ? .white : Color.accentColor)
                 }
             }
             .frame(width: 40, height: 40)
@@ -63,7 +64,7 @@ struct FlightsChip: View {
         } label: {
             Label(isOn ? "Flights shown" : "Flights hidden", systemImage: "airplane")
                 .font(.footnote.weight(.medium))
-                .foregroundStyle(isOn ? Color.accentColor : .primary)
+                .foregroundStyle(isOn ? Color(uiColor: .explored) : .primary)
                 .padding(.horizontal, 12)
                 .frame(height: 32)
         }

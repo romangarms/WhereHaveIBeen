@@ -2,9 +2,11 @@ import SwiftUI
 
 struct StatsScreen: View {
     @Environment(AppModel.self) private var app
+    @State private var showWrapped = false
 
     var body: some View {
         let model = app.mineMap
+        let wrappedYear = WrappedModel.currentYear()
         let tiles = Dictionary(uniqueKeysWithValues: model.statTiles.map { ($0.id, $0) })
         NavigationStack {
             List {
@@ -14,6 +16,11 @@ struct StatsScreen: View {
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 4, trailing: 20))
+                }
+                Section {
+                    Button { showWrapped = true } label: { WrappedBanner(year: wrappedYear) }
+                        .buttonStyle(.plain)
+                        .listRowInsets(EdgeInsets())
                 }
                 if let distance = tiles["distance"] {
                     Section {
@@ -73,6 +80,12 @@ struct StatsScreen: View {
                 }
             }
             .navigationTitle("Stats")
+            .fullScreenCover(isPresented: $showWrapped) {
+                WrappedScreen(year: wrappedYear, store: app.store, startingAt: app.initialWrappedCard ?? 0)
+            }
+            .onAppear {
+                if app.initialWrappedCard != nil { showWrapped = true }
+            }
             .task {
                 if !model.hasData, model.phase == .idle {
                     model.reload()

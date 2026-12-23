@@ -63,6 +63,9 @@ enum CacheKey {
     static let heatmapPrefix = "heatmap|"
     static let everyone = "everyone"
 
+    static func wrapped(year: Int) -> String { "wrapped|\(year)" }
+    static func wrappedGroup(year: Int) -> String { "wrapped-group|\(year)" }
+
     static func track(_ request: TrackRequest) -> String {
         "\(trackPrefix)\(request.range.cacheKey)|\(request.bufferM)"
     }
@@ -82,6 +85,8 @@ actor TrackStore {
     private let credentials: any CredentialStore
     private let cache: DiskCache
     let pollTimeout: Duration
+    /// A first Wrapped reads a whole year, and the group reads one per person.
+    private static let wrappedPollTimeout: Duration = .seconds(900)
 
     init(api: any APIClientProtocol, credentials: any CredentialStore, cache: DiskCache, pollTimeout: Duration = .seconds(300)) {
         self.api = api
@@ -127,6 +132,28 @@ actor TrackStore {
         }
     }
 
+    func cachedWrapped(year: Int) async -> CacheEntry<WrappedYear>? {
+        await cache.read(CacheEntry<WrappedYear>.self, key: CacheKey.wrapped(year: year))
+    }
+
+    func cachedWrappedGroup(year: Int) async -> CacheEntry<WrappedGroup>? {
+        await cache.read(CacheEntry<WrappedGroup>.self, key: CacheKey.wrappedGroup(year: year))
+    }
+
+    func loadWrapped(year: Int) -> AsyncThrowingStream<LoadEvent<WrappedYear>, any Error> {
+        let api = api
+        return load(key: CacheKey.wrapped(year: year), timeout: Self.wrappedPollTimeout) { credentials, _ in
+            try await api.wrapped(year: year, credentials: credentials)
+        }
+    }
+
+    func loadWrappedGroup(year: Int) -> AsyncThrowingStream<LoadEvent<WrappedGroup>, any Error> {
+        let api = api
+        return load(key: CacheKey.wrappedGroup(year: year), timeout: Self.wrappedPollTimeout) { credentials, _ in
+            try await api.wrappedGroup(year: year, credentials: credentials)
+        }
+    }
+
     func invalidateTracks() async {
         await cache.removeAll(prefix: CacheKey.trackPrefix)
     }
@@ -143,9 +170,11 @@ actor TrackStore {
     /// `refresh=1`; repeating it on every poll would restart the compute each time.
     private func load<Value: Codable & Sendable>(
         key: String,
+        timeout: Duration? = nil,
         fetch: @escaping @Sendable (Credentials, _ isPoll: Bool) async throws -> FetchOutcome<Value>
     ) -> AsyncThrowingStream<LoadEvent<Value>, any Error> {
-        AsyncThrowingStream { continuation in
+        let timeout = timeout ?? pollTimeout
+        return AsyncThrowingStream { continuation in
             let task = Task {
                 do {
                     guard let credentials = try await credentials.load() else { throw APIError.noCredentials }
@@ -162,7 +191,7 @@ actor TrackStore {
                             return
                         case .computing(let retryAfter, let progress):
                             continuation.yield(.computing(retryAfter: retryAfter, progress: progress))
-                            if clock.now - start > pollTimeout { throw APIError.timedOut }
+                            if clock.now - start > timeout { throw APIError.timedOut }
                             try await Task.sleep(for: .seconds(min(max(retryAfter, 1), 60)))
                             isPoll = true
                         }

@@ -88,6 +88,8 @@ struct ComputeProgress: Codable, Sendable, Equatable {
     var stage: String
     var done: Int
     var total: Int
+    /// Progress across every stage, 0..<1. Only the Wrapped endpoints report it.
+    var overall: Double?
 
     var fraction: Double {
         total > 0 ? min(0.99, Double(done) / Double(total)) : 0

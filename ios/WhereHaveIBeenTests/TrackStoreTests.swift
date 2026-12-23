@@ -27,6 +27,14 @@ actor ScriptedAPIClient: APIClientProtocol {
     func aggregateRoads(refresh: Bool, credentials: Credentials) async throws -> FetchOutcome<AggregateFeature> {
         throw APIError.unexpectedStatus(500)
     }
+
+    func wrapped(year: Int, credentials: Credentials) async throws -> FetchOutcome<WrappedYear> {
+        throw APIError.unexpectedStatus(500)
+    }
+
+    func wrappedGroup(year: Int, credentials: Credentials) async throws -> FetchOutcome<WrappedGroup> {
+        throw APIError.unexpectedStatus(500)
+    }
 }
 
 struct TrackStoreTests {
