@@ -3,13 +3,21 @@ import SwiftUI
 struct StatTileView: View {
     var tile: StatTile
     var compact = true
+    var showsChevron = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(compact ? tile.shortLabel : tile.label)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
+            HStack(spacing: 3) {
+                Text(compact ? tile.shortLabel : tile.label)
+                    .lineLimit(1)
+                if showsChevron {
+                    Image(systemName: "chevron.right")
+                        .imageScale(.small)
+                        .accessibilityHidden(true)
+                }
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text(tile.value)
                     .font(.system(size: compact ? 22 : 40, weight: .bold))
@@ -31,12 +39,22 @@ struct StatTileView: View {
 
 struct StatTilesRow: View {
     var tiles: [StatTile]
+    var onSelectVisited: (() -> Void)?
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
             ForEach(Array(tiles.enumerated()), id: \.element.id) { index, tile in
                 if index > 0 { Divider() }
-                StatTileView(tile: tile)
+                if tile.id == "visited", let onSelectVisited {
+                    Button(action: onSelectVisited) {
+                        StatTileView(tile: tile, showsChevron: true)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Lists the places")
+                } else {
+                    StatTileView(tile: tile)
+                }
             }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -55,5 +73,25 @@ struct CoverageBar: View {
             }
         }
         .frame(height: 8)
+    }
+}
+
+struct PlacesVisitedScreen: View {
+    let groups: [PlaceGroup]
+
+    var body: some View {
+        List {
+            ForEach(groups) { group in
+                Section {
+                    ForEach(group.names, id: \.self) { Text($0) }
+                } header: {
+                    Text("\(group.title) (\(group.names.count))")
+                } footer: {
+                    if let note = group.note { Text(note) }
+                }
+            }
+        }
+        .navigationTitle("Places visited")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

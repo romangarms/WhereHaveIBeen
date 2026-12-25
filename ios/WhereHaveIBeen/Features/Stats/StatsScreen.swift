@@ -124,23 +124,3 @@ private struct VisitedSummary: View {
         .padding(.vertical, 6)
     }
 }
-
-private struct PlacesVisitedScreen: View {
-    let groups: [PlaceGroup]
-
-    var body: some View {
-        List {
-            ForEach(groups) { group in
-                Section {
-                    ForEach(group.names, id: \.self) { Text($0) }
-                } header: {
-                    Text("\(group.title) (\(group.names.count))")
-                } footer: {
-                    if let note = group.note { Text(note) }
-                }
-            }
-        }
-        .navigationTitle("Places visited")
-        .navigationBarTitleDisplayMode(.inline)
-    }
-}

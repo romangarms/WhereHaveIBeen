@@ -6,6 +6,7 @@ struct MapScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(\.openURL) private var openURL
     @State private var showConfigure = false
+    @State private var showPlaces = false
     @State private var locator = LocationService()
     @State private var locateTask: Task<Void, Never>?
     @State private var locationDenied = false
@@ -14,6 +15,7 @@ struct MapScreen: View {
 
     var body: some View {
         @Bindable var model = app.mineMap
+        let placeGroups = model.visited?.placeGroups ?? []
         ZStack(alignment: .top) {
             MapContainer(overlays: model.overlays, fitGeneration: model.fitGeneration, focus: model.focus,
                          flightsVisible: model.configuration.flightsShown, bottomInset: cardHeight)
@@ -55,13 +57,25 @@ struct MapScreen: View {
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
-                    StatTilesRow(tiles: Array(model.statTiles.prefix(3)))
+                    StatTilesRow(
+                        tiles: Array(model.statTiles.prefix(3)),
+                        onSelectVisited: placeGroups.isEmpty ? nil : { showPlaces = true })
                 }
             }
         }
         .sheet(isPresented: $showConfigure) {
             ConfigureSheet(model: model)
                 .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $showPlaces) {
+            NavigationStack {
+                PlacesVisitedScreen(groups: placeGroups)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") { showPlaces = false }
+                        }
+                    }
+            }
         }
         .alert("Location access is off", isPresented: $locationDenied) {
             Button("Open Settings") {
