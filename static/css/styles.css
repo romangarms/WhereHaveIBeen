@@ -1180,6 +1180,27 @@ body:not(.mode-heatmap) .legend__row--heat {
     color: var(--blue);
 }
 
+.stat--button {
+    font: inherit;
+    text-align: left;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.stat--button:disabled {
+    cursor: default;
+}
+
+.stat--button:not(:disabled):hover {
+    background: var(--surface-2);
+}
+
+.stat--button:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: -4px;
+}
+
 .stat__sub {
     font-size: 12px;
     white-space: nowrap;
@@ -1236,6 +1257,21 @@ body:not(.mode-heatmap) .legend__row--heat {
     gap: 12px;
     padding: 18px;
     overflow-y: auto;
+}
+
+.places-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    columns: 2;
+    column-gap: 18px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--ink);
+}
+
+.places-list li {
+    break-inside: avoid;
 }
 
 .input {

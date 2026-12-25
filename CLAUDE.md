@@ -229,6 +229,15 @@ upload or removal the page reloads all-time data; the API has dropped its
 cached entries so the first load recomputes behind `202`. An account with an
 import but no reporting device still gets a map instead of the setup guide.
 
+### Google Photos import
+
+`scripts/google-photos-export.js`, pasted into the console on photos.google.com,
+saves photo times and coordinates without downloading images. The Import tab
+uploads that file to `/imports/google-photos` (same proxy as the Timeline). The
+API merges it into `/me/track` geometry, flights and stats, only for UTC days
+without an OwnTracks or Timeline fix; Wrapped and all-roads leave photos out. The
+route and flight cutoffs are `PHOTOS_*` settings in the API.
+
 ### iOS location recording
 
 The iOS app can record and upload location itself (`ios/WhereHaveIBeen/Services/Location/`,

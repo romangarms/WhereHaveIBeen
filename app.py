@@ -354,9 +354,9 @@ def wrapped_group():
 
 
 # ---------------------------------------------------------------------------
-# Imported history (Google Maps Timeline) — /api/me/imports on the API
+# Imported history (Google Maps Timeline, Google Photos) — /api/me/imports on the API
 # ---------------------------------------------------------------------------
-IMPORT_SOURCES = ("google-timeline",)
+IMPORT_SOURCES = ("google-timeline", "google-photos")
 
 
 def _relay_json(response):

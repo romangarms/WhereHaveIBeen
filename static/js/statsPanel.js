@@ -7,7 +7,7 @@ const FT_PER_M = 3.28084;
 const STAT_DEFINITIONS = [
     { id: "totalDist", label: "Distance driven", flightsLabel: "Distance travelled", everyoneLabel: "Combined distance", unit: "mi" },
     { id: "totalArea", label: "Area explored", unit: "mi²" },
-    { id: "placesVisited", label: "Places visited", unit: "US states", accent: true },
+    { id: "placesVisited", label: "Places visited", unit: "US states", accent: true, onClick: "showVisitedPlaces" },
     { id: "highestAltitude", label: "Highest altitude", unit: "ft" },
     { id: "highestVelocity", label: "Top speed", unit: "mph" },
 ];
@@ -37,8 +37,17 @@ function renderStatPanels(container, { variant = "mine" } = {}) {
     container.innerHTML = "";
 
     STAT_DEFINITIONS.forEach((def) => {
-        const stat = document.createElement("div");
+        const clickable = variant === "mine" && def.onClick;
+        const stat = document.createElement(clickable ? "button" : "div");
         stat.className = "stat" + (def.accent ? " stat--accent" : "");
+        if (clickable) {
+            stat.type = "button";
+            stat.id = def.id + "Button";
+            stat.classList.add("stat--button");
+            stat.disabled = true;
+            stat.setAttribute("aria-haspopup", "dialog");
+            stat.addEventListener("click", () => window[def.onClick]());
+        }
 
         const label = document.createElement("span");
         label.className = "stat__label";
@@ -102,12 +111,16 @@ function showAreaStat(km2) {
 function showVisitedStat(visited) {
     const unitEl = document.getElementById("placesVisitedUnit");
     if (unitEl) unitEl.textContent = visited?.us_states === 1 ? "US state" : "US states";
+    const listed = Boolean(visited?.country_names?.length || visited?.us_state_names?.length);
+    const button = document.getElementById("placesVisitedButton");
+    if (button) button.disabled = !listed;
     if (!visited) {
         setStat("placesVisited", "—");
         return;
     }
     setStat("placesVisited", formatNumber(visited.us_states, 0),
-        formatNumber(visited.countries, 0) + (visited.countries === 1 ? " country" : " countries"));
+        formatNumber(visited.countries, 0) + (visited.countries === 1 ? " country" : " countries")
+        + (button && listed ? " · view list" : ""));
 }
 
 function showAltitudeStat(m) {

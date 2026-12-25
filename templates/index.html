@@ -151,26 +151,52 @@
                             <p class="field__hint">Bring in the years before OwnTracks. In the Google Maps app open your profile → Your timeline → ⋯ → Location &amp; privacy settings → Export Timeline data, then upload the JSON file here. Google Takeout's Records.json works too.</p>
                             <p class="field__hint">OwnTracks stays the source of truth: any day that has an OwnTracks fix ignores the Timeline. Speeds for imported points are estimated from the path only to recognise flights; the top-speed and altitude stats come from OwnTracks alone.</p>
                         </div>
-                        <div class="cards" id="importStatus" hidden>
+                        <div class="cards" id="timelineImportStatus" hidden>
                             <div class="card">
                                 <div class="card__label">Points</div>
-                                <div class="card__value" id="importPoints">—</div>
+                                <div class="card__value" id="timelineImportPoints">—</div>
                             </div>
                             <div class="card">
                                 <div class="card__label">Covers</div>
-                                <div class="card__value" id="importRange">—</div>
+                                <div class="card__value" id="timelineImportRange">—</div>
                             </div>
                             <div class="card">
                                 <div class="card__label">Imported</div>
-                                <div class="card__value" id="importedAt">—</div>
+                                <div class="card__value" id="timelineImportAt">—</div>
                             </div>
                         </div>
-                        <p class="field__hint" id="importUsage" hidden></p>
+                        <p class="field__hint" id="timelineImportUsage" hidden></p>
                         <div class="stack">
-                            <input type="file" id="importFile" accept=".json,application/json" hidden onchange="submitImport(this)" />
-                            <button type="button" class="btn btn--primary" id="importAction" onclick="document.getElementById('importFile').click()">Import Timeline file</button>
-                            <p class="form-message" id="importMessage"></p>
-                            <button type="button" class="link-btn link-btn--danger" id="importRemove" hidden onclick="removeImport()">Remove imported Timeline data</button>
+                            <input type="file" id="timelineImportFile" accept=".json,application/json" hidden onchange="submitImport('google-timeline', this)" />
+                            <button type="button" class="btn btn--primary" id="timelineImportAction" onclick="document.getElementById('timelineImportFile').click()">Import Timeline file</button>
+                            <p class="form-message" id="timelineImportMessage"></p>
+                            <button type="button" class="link-btn link-btn--danger" id="timelineImportRemove" hidden onclick="removeImport('google-timeline')">Remove imported Timeline data</button>
+                        </div>
+                        <div>
+                            <h5 class="field__label field__label--tight">Google Photos</h5>
+                            <p class="field__hint">Fills in days that neither OwnTracks nor the Timeline covers, using where your photos were taken. Upload the google-photos-locations.json file saved by the export script.</p>
+                            <p class="field__hint">Photos close together are joined by a straight route and distant ones by a flight. They count in your map and stats like everything else; removing them puts both back as they were.</p>
+                        </div>
+                        <div class="cards" id="photosImportStatus" hidden>
+                            <div class="card">
+                                <div class="card__label">Points</div>
+                                <div class="card__value" id="photosImportPoints">—</div>
+                            </div>
+                            <div class="card">
+                                <div class="card__label">Covers</div>
+                                <div class="card__value" id="photosImportRange">—</div>
+                            </div>
+                            <div class="card">
+                                <div class="card__label">Imported</div>
+                                <div class="card__value" id="photosImportAt">—</div>
+                            </div>
+                        </div>
+                        <p class="field__hint" id="photosImportUsage" hidden></p>
+                        <div class="stack">
+                            <input type="file" id="photosImportFile" accept=".json,application/json" hidden onchange="submitImport('google-photos', this)" />
+                            <button type="button" class="btn btn--primary" id="photosImportAction" onclick="document.getElementById('photosImportFile').click()">Import Google Photos file</button>
+                            <p class="form-message" id="photosImportMessage"></p>
+                            <button type="button" class="link-btn link-btn--danger" id="photosImportRemove" hidden onclick="removeImport('google-photos')">Remove imported Google Photos data</button>
                         </div>
                     </div>
 
@@ -272,6 +298,28 @@
                 <p id="deleteMessage" class="form-message"></p>
                 <button type="button" class="btn btn--danger btn--block" onclick="submitDeleteAccount()">Permanently delete my account</button>
                 <button type="button" class="link-btn link-btn--center" onclick="hideDeleteConfirm()">Cancel</button>
+            </div>
+        </div>
+
+        <!-- Places visited -->
+        <div id="visitedBackdrop" class="modal-backdrop" style="display: none;" onclick="hideVisitedPlaces()"></div>
+        <div class="dialog dialog--wide" id="visitedDialog" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="visitedTitle">
+            <div class="dialog__head"><h3 id="visitedTitle">Places visited</h3></div>
+            <div class="dialog__body">
+                <div id="visitedStatesSection">
+                    <h4 class="field__label" id="visitedStatesLabel"></h4>
+                    <ul class="places-list" id="visitedStates"></ul>
+                </div>
+                <div id="visitedCountriesSection">
+                    <h4 class="field__label" id="visitedCountriesLabel"></h4>
+                    <ul class="places-list" id="visitedCountries"></ul>
+                </div>
+                <div id="visitedTerritoriesSection">
+                    <h4 class="field__label" id="visitedTerritoriesLabel"></h4>
+                    <ul class="places-list" id="visitedTerritories"></ul>
+                    <p class="field__hint" style="margin:6px 0 0">Territories are not extra countries: each counts toward the country it belongs to.</p>
+                </div>
+                <button type="button" class="btn btn--primary btn--block" id="visitedClose" onclick="hideVisitedPlaces()">Done</button>
             </div>
         </div>
 
@@ -555,6 +603,7 @@
     document.addEventListener('keydown', function (event) {
         if (event.key !== 'Escape') return;
         const setupGuide = document.getElementById('setupGuideModal');
+        if (document.getElementById('visitedDialog').style.display !== 'none') { hideVisitedPlaces(); return; }
         if (setupGuide.style.display !== 'none') { hideSetupGuide(); return; }
         const deleteForm = document.getElementById('deleteConfirmForm');
         if (deleteForm.style.display !== 'none') { hideDeleteConfirm(); return; }
@@ -668,15 +717,23 @@
     function updateServerCacheUI(result) {
         document.getElementById('cacheComputedAt').textContent = formatServerTime(result.computed_at);
         document.getElementById('cacheLatestFix').textContent = formatServerTime(result.latest_tst);
-        updateImportUsage(result.imports);
+        updateImportUsage('google-timeline', result.imports);
+        updateImportUsage('google-photos', result.imports);
     }
 
     // ---- Imported history ---------------------------------------------------
     // The API folds imported points into the same track as the devices, so
     // the only client work is uploading the file and reloading afterwards.
 
-    const IMPORT_SOURCE = 'google-timeline';
+    const IMPORTS = {
+        'google-timeline': { prefix: 'timelineImport', label: 'Timeline', unit: 'points', better: 'OwnTracks' },
+        'google-photos': { prefix: 'photosImport', label: 'Google Photos', unit: 'photos', better: 'OwnTracks or the Timeline' },
+    };
     let importsState = [];
+
+    function importEl(source, name) {
+        return document.getElementById(IMPORTS[source].prefix + name);
+    }
 
     async function loadImports() {
         try {
@@ -685,96 +742,119 @@
         } catch (err) {
             importsState = [];
         }
-        renderImportStatus();
+        Object.keys(IMPORTS).forEach(renderImportStatus);
         return importsState;
-    }
-
-    function hasImports() {
-        return importsState.length > 0;
     }
 
     function formatMonth(tst) {
         return new Date(tst * 1000).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
     }
 
-    function renderImportStatus() {
-        const row = importsState.find(r => r.source === IMPORT_SOURCE);
-        document.getElementById('importStatus').hidden = !row;
-        document.getElementById('importRemove').hidden = !row;
-        document.getElementById('importAction').textContent = row ? 'Replace Timeline file' : 'Import Timeline file';
+    function renderImportStatus(source) {
+        const row = importsState.find(r => r.source === source);
+        importEl(source, 'Status').hidden = !row;
+        importEl(source, 'Remove').hidden = !row;
+        importEl(source, 'Action').textContent = (row ? 'Replace ' : 'Import ') + IMPORTS[source].label + ' file';
         if (!row) {
-            document.getElementById('importUsage').hidden = true;
+            importEl(source, 'Usage').hidden = true;
             return;
         }
-        document.getElementById('importPoints').textContent = row.points.toLocaleString();
-        document.getElementById('importRange').textContent = formatMonth(row.first_tst) + ' – ' + formatMonth(row.last_tst);
-        document.getElementById('importedAt').textContent = formatServerTime(row.imported_at);
+        importEl(source, 'Points').textContent = row.points.toLocaleString();
+        importEl(source, 'Range').textContent = formatMonth(row.first_tst) + ' – ' + formatMonth(row.last_tst);
+        importEl(source, 'At').textContent = formatServerTime(row.imported_at);
     }
 
-    function updateImportUsage(stats) {
-        const usage = document.getElementById('importUsage');
-        const row = stats && stats[IMPORT_SOURCE];
-        if (!row) {
-            usage.hidden = true;
-            return;
-        }
-        usage.hidden = false;
-        usage.textContent = row.points.toLocaleString() + ' imported points are on the map for this range'
-            + (row.skipped ? ', ' + row.skipped.toLocaleString() + ' were skipped on days OwnTracks recorded.' : '.');
+    function updateImportUsage(source, stats) {
+        const { unit, better } = IMPORTS[source];
+        const usage = importEl(source, 'Usage');
+        const row = stats && stats[source];
+        usage.hidden = !row;
+        if (!row) return;
+        usage.textContent = row.points.toLocaleString() + ' imported ' + unit + ' are on the map for this range'
+            + (row.skipped ? ', ' + row.skipped.toLocaleString() + ' were skipped on days ' + better + ' recorded.' : '.');
     }
 
-    function setImportMessage(text, kind) {
-        const el = document.getElementById('importMessage');
+    // ---- Places visited -----------------------------------------------------
+    function showVisitedPlaces() {
+        const visited = serverStats.visited;
+        const fill = (id, title, names) => {
+            document.getElementById(id + 'Section').hidden = !names.length;
+            document.getElementById(id + 'Label').textContent = title + ' (' + names.length + ')';
+            document.getElementById(id).replaceChildren(...names.map(name => {
+                const item = document.createElement('li');
+                item.textContent = name;
+                return item;
+            }));
+        };
+        fill('visitedStates', 'US states', visited.us_state_names || []);
+        fill('visitedCountries', 'Countries', visited.country_names || []);
+        fill('visitedTerritories', 'Territories', visited.territory_names || []);
+        closeConfig();
+        document.getElementById('visitedBackdrop').style.display = 'block';
+        document.getElementById('visitedDialog').style.display = 'flex';
+        document.getElementById('visitedClose').focus();
+    }
+
+    function hideVisitedPlaces() {
+        document.getElementById('visitedBackdrop').style.display = 'none';
+        document.getElementById('visitedDialog').style.display = 'none';
+        document.getElementById('placesVisitedButton').focus();
+    }
+
+    function setImportMessage(source, text, kind) {
+        const el = importEl(source, 'Message');
         el.textContent = text;
         el.className = 'form-message' + (kind ? ' form-message-' + kind : '');
     }
 
     function setImportBusy(busy) {
-        document.getElementById('importAction').disabled = busy;
-        document.getElementById('importRemove').disabled = busy;
+        Object.keys(IMPORTS).forEach(source => {
+            importEl(source, 'Action').disabled = busy;
+            importEl(source, 'Remove').disabled = busy;
+        });
     }
 
-    async function submitImport(input) {
+    async function submitImport(source, input) {
         const file = input.files[0];
         if (!file) return;
-        setImportMessage('Uploading ' + file.name + '…');
+        setImportMessage(source, 'Uploading ' + file.name + '…');
         setImportBusy(true);
         try {
-            const response = await fetch('/imports/' + IMPORT_SOURCE, { method: 'PUT', body: file });
+            const response = await fetch('/imports/' + source, { method: 'PUT', body: file });
             let data = {};
             try { data = await response.json(); } catch (err) { /* not JSON */ }
             if (!response.ok) {
                 throw new Error(data.error || 'Upload failed (HTTP ' + response.status + ')');
             }
-            setImportMessage('Imported ' + data.points.toLocaleString() + ' points. Recomputing your map…', 'success');
+            setImportMessage(source, 'Imported ' + data.points.toLocaleString() + ' ' + IMPORTS[source].unit + '. Recomputing your map…', 'success');
             await loadImports();
             trackMemo = null;
             closeConfig();
             loadAllTimeData();
         } catch (err) {
-            setImportMessage(err.message, 'error');
+            setImportMessage(source, err.message, 'error');
         } finally {
             input.value = '';
             setImportBusy(false);
         }
     }
 
-    async function removeImport() {
+    async function removeImport(source) {
         setImportBusy(true);
         try {
-            const response = await fetch('/imports/' + IMPORT_SOURCE, { method: 'DELETE' });
+            const response = await fetch('/imports/' + source, { method: 'DELETE' });
             if (!response.ok) {
                 let message = '';
                 try { message = (await response.json()).error || ''; } catch (err) { /* not JSON */ }
                 throw new Error(message || 'Could not remove the import (HTTP ' + response.status + ')');
             }
-            setImportMessage('Imported data removed. Recomputing your map…');
+            setImportMessage(source, 'Imported data removed. Recomputing your map…');
             await loadImports();
             trackMemo = null;
             closeConfig();
             loadAllTimeData();
         } catch (err) {
-            setImportMessage(err.message, 'error');
+            setImportMessage(source, err.message, 'error');
         } finally {
             setImportBusy(false);
         }
