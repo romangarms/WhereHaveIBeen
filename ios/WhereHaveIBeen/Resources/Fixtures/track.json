@@ -228,6 +228,10 @@
    "area_km2": 3120.8,
    "max_alt_m": 11277.0,
    "max_vel_kmh": 912.5
+  },
+  "visited": {
+   "countries": 3,
+   "us_states": 14
   }
  }
 }

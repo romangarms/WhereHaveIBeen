@@ -4,7 +4,9 @@
   "max_vel": 987.0,
   "max_alt": 12100.0,
   "distance_km": 399290.5,
-  "area_km2": 82470.2
+  "area_km2": 82470.2,
+  "countries": 9,
+  "us_states": 31
  },
  "geometry": {
   "type": "MultiPolygon",

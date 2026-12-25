@@ -12,22 +12,34 @@ struct StatFormatterTests {
 
     @Test func drivingOnlyTilesAreImperialFirst() {
         let stats = StatBlock(distanceKm: 48709.3, areaKm2: 10274.6, maxAltM: 2668, maxVelKmh: 213.4)
-        let tiles = StatFormatter.tiles(for: stats, variant: .mine(flightsIncluded: false))
-        #expect(tiles.map(\.id) == ["distance", "area", "coverage", "altitude", "speed"])
+        let tiles = StatFormatter.tiles(
+            for: stats, visited: VisitedCounts(countries: 3, usStates: 14), variant: .mine(flightsIncluded: false))
+        #expect(tiles.map(\.id) == ["distance", "area", "visited", "altitude", "speed"])
         #expect(tiles[0].label == "Distance driven")
         #expect(tiles[0].value == "30,267")
         #expect(tiles[0].unit == "mi")
         #expect(tiles[0].secondary == "48,709 km · flights excluded")
         #expect(tiles[1].value == "3,967")
         #expect(tiles[1].secondary == "10,275 km²")
-        #expect(tiles[2].value == "1.19")
-        #expect(tiles[2].unit == "%")
-        #expect(tiles[2].secondary == "3,967 of 333,371 mi² · WA + OR + CA")
+        #expect(tiles[2].value == "14")
+        #expect(tiles[2].unit == "US states")
+        #expect(tiles[2].secondary == "3 countries")
+        #expect(tiles[2].barFraction == 0.28)
         #expect(tiles[2].accent)
         #expect(tiles[3].value == "8,753")
         #expect(tiles[3].secondary == "2,668 m")
         #expect(tiles[4].value == "133")
         #expect(tiles[4].secondary == "213 km/h")
+    }
+
+    @Test func visitedTileHandlesSingularAndMissingCounts() {
+        let one = StatFormatter.tiles(
+            for: .zero, visited: VisitedCounts(countries: 1, usStates: 1), variant: .everyone)[2]
+        #expect(one.unit == "US state")
+        #expect(one.secondary == "1 country")
+        let missing = StatFormatter.tiles(for: .zero, visited: nil, variant: .everyone)[2]
+        #expect(missing.value == "—")
+        #expect(missing.barFraction == nil)
     }
 
     @Test func flightsCombineDistanceAndMaxima() {
@@ -38,7 +50,7 @@ struct StatFormatterTests {
         #expect(combined == StatBlock(distanceKm: 1100, areaKm2: 15, maxAltM: 11000, maxVelKmh: 900))
         #expect(StatFormatter.combined(stats, flightsIncluded: false) == stats.driving)
 
-        let tiles = StatFormatter.tiles(for: combined, variant: .mine(flightsIncluded: true))
+        let tiles = StatFormatter.tiles(for: combined, visited: nil, variant: .mine(flightsIncluded: true))
         #expect(tiles[0].label == "Distance travelled")
         #expect(tiles[0].secondary.hasSuffix("flights included"))
         #expect(tiles[4].secondary == "900 km/h · on a flight")
@@ -46,7 +58,7 @@ struct StatFormatterTests {
 
     @Test func everyoneVariantUsesServerWording() {
         let stats = StatBlock(distanceKm: 399290.5, areaKm2: 82470.2, maxAltM: 12100, maxVelKmh: 987)
-        let tiles = StatFormatter.tiles(for: stats, variant: .everyone)
+        let tiles = StatFormatter.tiles(for: stats, visited: nil, variant: .everyone)
         #expect(tiles[0].label == "Combined distance")
         #expect(tiles[0].secondary.hasSuffix("everyone on this server"))
         #expect(tiles[3].secondary == "12,100 m · server record")
@@ -54,9 +66,9 @@ struct StatFormatterTests {
     }
 
     @Test func speedNoteOnlyAboveFlightThreshold() {
-        let slow = StatFormatter.tiles(for: StatBlock(distanceKm: 0, areaKm2: 0, maxAltM: 0, maxVelKmh: 321), variant: .mine(flightsIncluded: false))
+        let slow = StatFormatter.tiles(for: StatBlock(distanceKm: 0, areaKm2: 0, maxAltM: 0, maxVelKmh: 321), visited: nil, variant: .mine(flightsIncluded: false))
         #expect(slow[4].secondary == "321 km/h")
-        let fast = StatFormatter.tiles(for: StatBlock(distanceKm: 0, areaKm2: 0, maxAltM: 0, maxVelKmh: 322), variant: .mine(flightsIncluded: false))
+        let fast = StatFormatter.tiles(for: StatBlock(distanceKm: 0, areaKm2: 0, maxAltM: 0, maxVelKmh: 322), visited: nil, variant: .mine(flightsIncluded: false))
         #expect(fast[4].secondary == "322 km/h · on a flight")
     }
 

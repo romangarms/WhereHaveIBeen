@@ -1188,22 +1188,6 @@ body:not(.mode-heatmap) .legend__row--heat {
     color: var(--ink-3);
 }
 
-.stat__bar {
-    display: block;
-    height: 5px;
-    margin-top: 4px;
-    background: #e8edf4;
-    overflow: hidden;
-}
-
-.stat__bar > span {
-    display: block;
-    width: 0;
-    height: 100%;
-    background: var(--blue);
-    transition: width 320ms ease;
-}
-
 /* ===========================
    Dialogs (login, register, delete, setup guide)
    =========================== */

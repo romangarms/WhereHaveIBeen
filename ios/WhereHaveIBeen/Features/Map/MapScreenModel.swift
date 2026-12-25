@@ -105,6 +105,13 @@ final class MapScreenModel {
         }
     }
 
+    var visited: VisitedCounts? {
+        switch scope {
+        case .mine: track?.value.stats.visited
+        case .everyone: everyone?.value.properties.visited
+        }
+    }
+
     var statVariant: StatVariant {
         switch scope {
         case .mine: .mine(flightsIncluded: configuration.flightsShown)
@@ -113,7 +120,7 @@ final class MapScreenModel {
     }
 
     var statTiles: [StatTile] {
-        stats.map { StatFormatter.tiles(for: $0, variant: statVariant) } ?? []
+        stats.map { StatFormatter.tiles(for: $0, visited: visited, variant: statVariant) } ?? []
     }
 
     var computedAt: Date? {

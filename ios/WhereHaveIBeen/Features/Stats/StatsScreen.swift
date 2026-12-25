@@ -28,25 +28,27 @@ struct StatsScreen: View {
                             .padding(.vertical, 6)
                     }
                 }
-                if let coverage = tiles["coverage"] {
+                if let visited = tiles["visited"] {
                     Section {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack(alignment: .firstTextBaseline) {
-                                Text(coverage.label)
+                                Text(visited.label)
                                     .font(.footnote.weight(.semibold))
                                     .foregroundStyle(.secondary)
                                 Spacer()
-                                HStack(alignment: .firstTextBaseline, spacing: 1) {
-                                    Text(coverage.value)
+                                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                    Text(visited.value)
                                         .font(.title2.weight(.bold))
                                         .foregroundStyle(Color.accentColor)
-                                    Text(coverage.unit)
+                                    Text(visited.unit)
                                         .font(.subheadline.weight(.semibold))
                                         .foregroundStyle(.secondary)
                                 }
                             }
-                            CoverageBar(fraction: coverage.barFraction ?? 0)
-                            Text(coverage.secondary)
+                            if let fraction = visited.barFraction {
+                                CoverageBar(fraction: fraction)
+                            }
+                            Text(visited.secondary)
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                         }

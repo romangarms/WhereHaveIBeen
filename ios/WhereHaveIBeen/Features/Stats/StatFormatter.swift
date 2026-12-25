@@ -22,8 +22,7 @@ enum StatFormatter {
     static let kmPerMile = 1.609344
     static let sqKmPerSqMile = 2.589988
     static let feetPerMetre = 3.28084
-    /// Combined land area of Washington, Oregon, and California.
-    static let westCoastKm2 = 863_428.0
+    static let usStateCount = 50
     static let flightThresholdKmh = 200 * kmPerMile
 
     private static let locale = Locale(identifier: "en_US")
@@ -54,14 +53,12 @@ enum StatFormatter {
         }
     }
 
-    static func tiles(for stats: StatBlock, variant: StatVariant) -> [StatTile] {
+    static func tiles(for stats: StatBlock, visited: VisitedCounts?, variant: StatVariant) -> [StatTile] {
         let distanceNote: String
         switch variant {
         case .mine(let flightsIncluded): distanceNote = flightsIncluded ? "flights included" : "flights excluded"
         case .everyone: distanceNote = "everyone on this server"
         }
-        let coveragePct = stats.areaKm2 / westCoastKm2 * 100
-        let westCoastMi2 = number((westCoastKm2 / sqKmPerSqMile).rounded(), decimals: 0)
         let altitudeNote = variant == .everyone ? " · server record" : ""
         var speedNote = ""
         if stats.maxVelKmh > flightThresholdKmh {
@@ -77,10 +74,12 @@ enum StatFormatter {
                 value: measure(stats.areaKm2 / sqKmPerSqMile), unit: "mi²",
                 secondary: "\(measure(stats.areaKm2)) km²"),
             StatTile(
-                id: "coverage", label: "West coast covered", shortLabel: "West coast",
-                value: number(coveragePct, decimals: 2), unit: "%",
-                secondary: "\(measure(stats.areaKm2 / sqKmPerSqMile)) of \(westCoastMi2) mi² · WA + OR + CA",
-                accent: true, barFraction: min(max(coveragePct / 100, 0), 1)),
+                id: "visited", label: "Places visited", shortLabel: "Visited",
+                value: visited.map { "\($0.usStates)" } ?? "—",
+                unit: visited?.usStates == 1 ? "US state" : "US states",
+                secondary: visited.map { "\($0.countries) \($0.countries == 1 ? "country" : "countries")" } ?? " ",
+                accent: true,
+                barFraction: visited.map { Double($0.usStates) / Double(usStateCount) }),
             StatTile(
                 id: "altitude", label: "Highest altitude", shortLabel: "Altitude",
                 value: number((stats.maxAltM * feetPerMetre).rounded(), decimals: 0), unit: "ft",

@@ -35,7 +35,7 @@ WhereHaveIBeen is a web app to display your OwnTracks location history. It joins
 ## Extra Features
 
 ![InfoBox](screenshots/InfoBox.png)
-### Get stats on your OwnTracks data! Distance driven, area explored, how much of the west coast you've covered, highest altitude and top speed. Plane flights are detected and kept out of the driving totals.
+### Get stats on your OwnTracks data! Distance driven, area explored, how many countries and US states you've visited, highest altitude and top speed. Plane flights are detected and kept out of the driving totals.
 
 <br>
 <br>

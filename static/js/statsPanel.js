@@ -3,13 +3,11 @@
 const KM_PER_MI = 1.609344;
 const SQKM_PER_SQMI = 2.589988;
 const FT_PER_M = 3.28084;
-// Combined land area of Washington, Oregon, and California.
-const WEST_COAST_KM2 = 863428;
 
 const STAT_DEFINITIONS = [
     { id: "totalDist", label: "Distance driven", flightsLabel: "Distance travelled", everyoneLabel: "Combined distance", unit: "mi" },
     { id: "totalArea", label: "Area explored", unit: "mi²" },
-    { id: "totalAreaPct", label: "West coast covered", unit: "%", accent: true, bar: true },
+    { id: "placesVisited", label: "Places visited", unit: "US states", accent: true },
     { id: "highestAltitude", label: "Highest altitude", unit: "ft" },
     { id: "highestVelocity", label: "Top speed", unit: "mph" },
 ];
@@ -56,24 +54,14 @@ function renderStatPanels(container, { variant = "mine" } = {}) {
         unit.className = "stat__unit";
         unit.id = def.id + "Unit";
         unit.textContent = def.unit;
-        value.append(number, def.unit === "%" ? "" : " ", unit);
+        value.append(number, " ", unit);
 
-        stat.append(label, value);
+        const sub = document.createElement("span");
+        sub.className = "stat__sub";
+        sub.id = def.id + "Sub";
+        sub.textContent = " ";
 
-        if (def.bar && variant === "everyone") {
-            const bar = document.createElement("span");
-            bar.className = "stat__bar";
-            const fill = document.createElement("span");
-            fill.id = def.id + "Bar";
-            bar.appendChild(fill);
-            stat.appendChild(bar);
-        } else {
-            const sub = document.createElement("span");
-            sub.className = "stat__sub";
-            sub.id = def.id + "Sub";
-            sub.textContent = " ";
-            stat.appendChild(sub);
-        }
+        stat.append(label, value, sub);
 
         container.appendChild(stat);
     });
@@ -85,11 +73,6 @@ function setStat(id, value, sub) {
     valueEl.textContent = value;
     const subEl = document.getElementById(id + "Sub");
     if (subEl) subEl.textContent = sub || " ";
-}
-
-function setStatBar(id, pct) {
-    const fill = document.getElementById(id + "Bar");
-    if (fill) fill.style.width = Math.max(0, Math.min(100, pct)) + "%";
 }
 
 function showDistanceStat(km, flightsIncluded = false) {
@@ -114,15 +97,17 @@ function blankDistanceStat() {
 
 function showAreaStat(km2) {
     setStat("totalArea", formatMeasure(km2 / SQKM_PER_SQMI), formatMeasure(km2) + " km²");
-    showCoverageStat(km2);
 }
 
-function showCoverageStat(km2) {
-    const pct = (km2 / WEST_COAST_KM2) * 100;
-    const sub = formatMeasure(km2 / SQKM_PER_SQMI) + " of " +
-        formatNumber(Math.round(WEST_COAST_KM2 / SQKM_PER_SQMI), 0) + " mi² · WA + OR + CA";
-    setStat("totalAreaPct", formatNumber(pct, 2), sub);
-    setStatBar("totalAreaPct", pct);
+function showVisitedStat(visited) {
+    const unitEl = document.getElementById("placesVisitedUnit");
+    if (unitEl) unitEl.textContent = visited?.us_states === 1 ? "US state" : "US states";
+    if (!visited) {
+        setStat("placesVisited", "—");
+        return;
+    }
+    setStat("placesVisited", formatNumber(visited.us_states, 0),
+        formatNumber(visited.countries, 0) + (visited.countries === 1 ? " country" : " countries"));
 }
 
 function showAltitudeStat(m) {

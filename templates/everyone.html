@@ -107,7 +107,7 @@
             renderCachedBuffer(buffer, "blue");
 
             // The aggregate is anonymised by design: properties carry only
-            // max_vel, max_alt, distance_km and area_km2 (see wherehaveibeen-api/aggregate.py).
+            // max_vel, max_alt, distance_km, area_km2, countries and us_states (see wherehaveibeen-api/aggregate.py).
             const props = buffer.properties || {};
             showEveryoneStats(props);
 

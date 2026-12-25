@@ -14,7 +14,7 @@ let activeTimeframe = 'all';
 
 function emptyStats() {
     const zero = () => ({ distance_km: 0, area_km2: 0, max_alt_m: 0, max_vel_kmh: 0 });
-    return { driving: zero(), flying: zero() };
+    return { driving: zero(), flying: zero(), visited: { countries: 0, us_states: 0 } };
 }
 
 // Convert datetime-local value to ISO 8601 UTC string
@@ -154,6 +154,7 @@ function refreshStats() {
     const f = serverStats.flying;
     showDistanceStat(d.distance_km + (incl ? f.distance_km : 0), incl);
     showAreaStat(d.area_km2 + (incl ? f.area_km2 : 0));
+    showVisitedStat(serverStats.visited);
     showAltitudeStat(incl ? Math.max(d.max_alt_m, f.max_alt_m) : d.max_alt_m);
     showSpeedStat(incl ? Math.max(d.max_vel_kmh, f.max_vel_kmh) : d.max_vel_kmh, FLIGHT_ENTRY_KMH);
 }
@@ -174,6 +175,7 @@ function showEveryoneStats(props) {
             max_alt_m: props.max_alt || 0,
             max_vel_kmh: props.max_vel || 0
         },
-        flying: emptyStats().flying
+        flying: emptyStats().flying,
+        visited: props.us_states === undefined ? null : { countries: props.countries, us_states: props.us_states }
     });
 }

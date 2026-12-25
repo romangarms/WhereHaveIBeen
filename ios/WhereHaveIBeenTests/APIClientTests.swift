@@ -67,6 +67,7 @@ struct APIClientTests {
         let aggregate = try Fixtures.decode(AggregateFeature.self, named: "aggregate")
         #expect(aggregate.properties.areaKm2 == 82470.2)
         #expect(aggregate.properties.statBlock.maxVelKmh == 987)
+        #expect(aggregate.properties.visited == VisitedCounts(countries: 9, usStates: 31))
         #expect(aggregate.geometry != nil)
     }
 

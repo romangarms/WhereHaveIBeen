@@ -35,9 +35,16 @@ struct StatBlock: Codable, Sendable, Equatable {
     static let zero = StatBlock(distanceKm: 0, areaKm2: 0, maxAltM: 0, maxVelKmh: 0)
 }
 
+struct VisitedCounts: Codable, Sendable, Equatable {
+    var countries: Int
+    var usStates: Int
+}
+
 struct TrackStats: Codable, Sendable, Equatable {
     var driving: StatBlock
     var flying: StatBlock
+    /// Missing from responses cached on disk by app versions without it.
+    var visited: VisitedCounts?
 }
 
 struct FlightProperties: Codable, Sendable, Equatable {
@@ -71,6 +78,13 @@ struct AggregateProperties: Codable, Sendable, Equatable {
     var maxAlt: Double
     var distanceKm: Double
     var areaKm2: Double
+    var countries: Int?
+    var usStates: Int?
+
+    var visited: VisitedCounts? {
+        guard let countries, let usStates else { return nil }
+        return VisitedCounts(countries: countries, usStates: usStates)
+    }
 
     var statBlock: StatBlock {
         StatBlock(distanceKm: distanceKm, areaKm2: areaKm2, maxAltM: maxAlt, maxVelKmh: maxVel)
