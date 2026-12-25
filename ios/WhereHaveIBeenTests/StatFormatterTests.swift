@@ -42,6 +42,12 @@ struct StatFormatterTests {
         #expect(missing.barFraction == nil)
     }
 
+    @Test func placeGroupsSkipWhatIsMissing() {
+        #expect(VisitedCounts(countries: 1, usStates: 1).placeGroups.isEmpty)
+        let visited = VisitedCounts(countries: 1, usStates: 0, countryNames: ["Canada"], usStateNames: [], territoryNames: [])
+        #expect(visited.placeGroups == [PlaceGroup(title: "Countries", names: ["Canada"])])
+    }
+
     @Test func flightsCombineDistanceAndMaxima() {
         let stats = TrackStats(
             driving: StatBlock(distanceKm: 100, areaKm2: 10, maxAltM: 500, maxVelKmh: 120),

@@ -38,6 +38,28 @@ struct StatBlock: Codable, Sendable, Equatable {
 struct VisitedCounts: Codable, Sendable, Equatable {
     var countries: Int
     var usStates: Int
+    /// Only `/me/track` sends names; the all-users response has counts alone.
+    var countryNames: [String]?
+    var usStateNames: [String]?
+    var territoryNames: [String]?
+
+    var placeGroups: [PlaceGroup] {
+        [
+            PlaceGroup(title: "US states", names: usStateNames ?? []),
+            PlaceGroup(title: "Countries", names: countryNames ?? []),
+            PlaceGroup(
+                title: "Territories", names: territoryNames ?? [],
+                note: "Territories are not extra countries: each counts toward the country it belongs to."),
+        ].filter { !$0.names.isEmpty }
+    }
+}
+
+struct PlaceGroup: Identifiable, Equatable, Sendable {
+    var title: String
+    var names: [String]
+    var note: String?
+
+    var id: String { title }
 }
 
 struct TrackStats: Codable, Sendable, Equatable {

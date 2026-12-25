@@ -48,6 +48,9 @@ struct APIClientTests {
         #expect(track.flights.features[0].properties.distanceKm == 1543.2)
         #expect(track.stats.driving.distanceKm == 48709.3)
         #expect(track.stats.flying.maxVelKmh == 912.5)
+        let groups = try #require(track.stats.visited).placeGroups
+        #expect(groups.map(\.title) == ["US states", "Countries", "Territories"])
+        #expect(groups.map(\.names.count) == [14, 3, 1])
         guard case .multiPolygon(let polygons)? = track.driving.geometry else {
             Issue.record("expected a MultiPolygon")
             return

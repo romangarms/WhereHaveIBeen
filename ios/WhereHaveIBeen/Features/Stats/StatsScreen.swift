@@ -30,29 +30,16 @@ struct StatsScreen: View {
                 }
                 if let visited = tiles["visited"] {
                     Section {
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack(alignment: .firstTextBaseline) {
-                                Text(visited.label)
-                                    .font(.footnote.weight(.semibold))
-                                    .foregroundStyle(.secondary)
-                                Spacer()
-                                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                                    Text(visited.value)
-                                        .font(.title2.weight(.bold))
-                                        .foregroundStyle(Color.accentColor)
-                                    Text(visited.unit)
-                                        .font(.subheadline.weight(.semibold))
-                                        .foregroundStyle(.secondary)
-                                }
+                        let groups = model.visited?.placeGroups ?? []
+                        if groups.isEmpty {
+                            VisitedSummary(tile: visited)
+                        } else {
+                            NavigationLink {
+                                PlacesVisitedScreen(groups: groups)
+                            } label: {
+                                VisitedSummary(tile: visited)
                             }
-                            if let fraction = visited.barFraction {
-                                CoverageBar(fraction: fraction)
-                            }
-                            Text(visited.secondary)
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
                         }
-                        .padding(.vertical, 6)
                     }
                 }
                 if model.stats != nil {
@@ -105,5 +92,55 @@ struct StatsScreen: View {
     private func scopeLine(_ model: MapScreenModel) -> String {
         let flights = model.configuration.flightsShown ? "flights included" : "flights excluded"
         return "\(model.configuration.range.title) · \(flights)"
+    }
+}
+
+private struct VisitedSummary: View {
+    let tile: StatTile
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(tile.label)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(tile.value)
+                        .font(.title2.weight(.bold))
+                        .foregroundStyle(Color.accentColor)
+                    Text(tile.unit)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            if let fraction = tile.barFraction {
+                CoverageBar(fraction: fraction)
+            }
+            Text(tile.secondary)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 6)
+    }
+}
+
+private struct PlacesVisitedScreen: View {
+    let groups: [PlaceGroup]
+
+    var body: some View {
+        List {
+            ForEach(groups) { group in
+                Section {
+                    ForEach(group.names, id: \.self) { Text($0) }
+                } header: {
+                    Text("\(group.title) (\(group.names.count))")
+                } footer: {
+                    if let note = group.note { Text(note) }
+                }
+            }
+        }
+        .navigationTitle("Places visited")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

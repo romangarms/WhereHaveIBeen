@@ -231,7 +231,10 @@
   },
   "visited": {
    "countries": 3,
-   "us_states": 14
+   "us_states": 14,
+   "country_names": ["Canada", "Japan", "United States of America"],
+   "us_state_names": ["Arizona", "California", "Colorado", "Florida", "Hawaii", "Idaho", "Montana", "Nevada", "New York", "Oregon", "Texas", "Utah", "Washington", "Wyoming"],
+   "territory_names": ["Puerto Rico"]
   }
  }
 }
