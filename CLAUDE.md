@@ -29,7 +29,7 @@ Create a `.env` file with:
 - Session-based authentication storing OwnTracks credentials
 - Proxy endpoints for the recorder (`/locations`, `/usersdevices`) and for the
   user management API's per-user compute (`/me/track`, `/me/heatmap`, `/all-roads`)
-  and imported history (`/imports`, `/imports/google-timeline`)
+  and imported history (`/imports`, `/imports/<id>`)
 - Settings persistence in Flask session (`/save_settings`, `/get_settings`)
 
 **Frontend (Vanilla JS in `static/js/`):**
@@ -209,34 +209,40 @@ Both go through `_proxy_me`, so `202` (computing, with progress) passes
 through and the page polls. The page waits at most 10 s for group totals
 before showing a "still adding up" card instead.
 
-### Google Maps Timeline import
+### Imported history
 
 | Endpoint | Method | Proxies To | Description |
 |----------|--------|------------|-------------|
 | `/imports` | GET | `/api/me/imports` | Imports on file for the session's account |
-| `/imports/google-timeline` | PUT | `/api/me/imports/google-timeline` | Body is the raw export file; streamed to the API in 1 MB chunks, never buffered here |
-| `/imports/google-timeline` | DELETE | `/api/me/imports/google-timeline` | Remove the import |
+| `/imports` | POST | `/api/me/imports` | Add an import. Body is the raw file, streamed to the API in 1 MB chunks, never buffered here; `name` is the file name shown in the list |
+| `/imports/<id>` | DELETE | `/api/me/imports/<id>` | Remove one import, leaving the others alone |
 
-The Configure panel's "Import" tab uploads the file with `fetch(..., {method:
-'PUT', body: file})`, shows the stored import (points, months covered,
-imported at) and, from each track response's `imports` field, how many
-imported points are on the map and how many were skipped. The API parses the
-file (phone "Export Timeline data" JSON or Takeout `Records.json`), folds the
-points into the same server-side track as the devices, and skips any UTC day
-that has an OwnTracks fix, so OwnTracks data always wins on overlap. An import
-belongs to the account. After an
-upload or removal the page reloads all-time data; the API has dropped its
-cached entries so the first load recomputes behind `202`. An account with an
-import but no reporting device still gets a map instead of the setup guide.
+The Configure panel's "Import" tab takes any supported file, any number of
+times; the API detects the format from the content. It accepts a Google Maps
+Timeline export (phone "Export Timeline data" JSON or Takeout `Records.json`)
+and the photo location files described below. Each import is stored on its own
+and they are combined only when the track is computed: overlapping Timeline
+files use the one with the most points for each UTC day, and a photo present in
+two libraries counts once. The tab lists every import and, from each track
+response's `imports` field (keyed by format, not by import), how many points
+are on the map and how many were skipped.
 
-### Google Photos import
+Timeline points fold into the same server-side track as the devices, skipping
+any UTC day that has an OwnTracks fix. Photos are merged into `/me/track`
+geometry, flights and stats, only for UTC days without an OwnTracks or Timeline
+fix; Wrapped and all-roads leave them out. The photo route and flight cutoffs
+are `PHOTOS_*` settings in the API.
 
-`scripts/google-photos-export.js`, pasted into the console on photos.google.com,
-saves photo times and coordinates without downloading images. The Import tab
-uploads that file to `/imports/google-photos` (same proxy as the Timeline). The
-API merges it into `/me/track` geometry, flights and stats, only for UTC days
-without an OwnTracks or Timeline fix; Wrapped and all-roads leave photos out. The
-route and flight cutoffs are `PHOTOS_*` settings in the API.
+After an upload or removal the page reloads all-time data; the API has dropped
+its cached entries so the first load recomputes behind `202`. An account with
+an import but no reporting device still gets a map instead of the setup guide.
+
+Two scripts save photo times and coordinates, without the images, in one shared
+format (`whib-google-photos`):
+
+- `scripts/google-photos-export.js` is pasted into the console on photos.google.com.
+- `scripts/icloud-photos-export.js` runs in Terminal with `osascript -l JavaScript`
+  and reads a Mac's Photos library (`Photos.sqlite`) read-only.
 
 ### iOS location recording
 

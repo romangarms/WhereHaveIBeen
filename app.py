@@ -354,9 +354,9 @@ def wrapped_group():
 
 
 # ---------------------------------------------------------------------------
-# Imported history (Google Maps Timeline, Google Photos) — /api/me/imports on the API
+# Imported history (Google Maps Timeline, photo locations) — /api/me/imports on the API
 # ---------------------------------------------------------------------------
-IMPORT_SOURCES = ("google-timeline", "google-photos")
+IMPORT_ID = re.compile(r"[a-z0-9-]{1,64}")
 
 
 def _relay_json(response):
@@ -367,54 +367,54 @@ def _relay_json(response):
     return jsonify(body), response.status_code
 
 
-@app.route("/imports")
-def list_imports():
+def _proxy_imports(method, path="", timeout=30, **kwargs):
     username = session.get("username")
     if not username:
         return jsonify({"error": "Not logged in."}), 401
     try:
-        response = requests.get(
-            OWNTRACKS_URL + "/api/me/imports",
+        response = requests.request(
+            method,
+            OWNTRACKS_URL + "/api/me/imports" + path,
             auth=HTTPBasicAuth(username, session.get("password")),
-            timeout=30,
+            timeout=timeout,
+            **kwargs,
         )
-    except requests.RequestException as err:
-        app.logger.error(f"Imports: request failed: {err}")
-        return jsonify({"error": INTERNAL_ERROR_MESSAGE}), 502
-    if response.status_code in (401, 403):
-        return jsonify({"error": "Not logged in."}), 401
-    return _relay_json(response)
-
-
-@app.route("/imports/<source>", methods=["PUT", "DELETE"])
-def import_source(source):
-    """
-    PUT streams the raw export file (the request body) to the API in 1 MB
-    chunks, which parses and stores it; DELETE removes it. The body is never
-    held in memory here, so a large export costs the Fly machine nothing.
-    """
-    username = session.get("username")
-    if not username:
-        return jsonify({"error": "Not logged in."}), 401
-    if source not in IMPORT_SOURCES:
-        return jsonify({"error": "Unknown import source."}), 404
-    auth = HTTPBasicAuth(username, session.get("password"))
-    url = OWNTRACKS_URL + "/api/me/imports/" + source
-    try:
-        if request.method == "DELETE":
-            response = requests.delete(url, auth=auth, timeout=60)
-        else:
-            chunks = iter(lambda: request.stream.read(1 << 20), b"")
-            response = requests.put(url, auth=auth, data=chunks,
-                                    headers={"Content-Type": "application/json"}, timeout=300)
     except requests.Timeout:
         return jsonify({"error": "The server took too long to answer, try again."}), 504
     except requests.RequestException as err:
-        app.logger.error(f"Imports: {request.method} {source} failed: {err}")
+        app.logger.error(f"Imports: {method} failed: {err}")
         return jsonify({"error": INTERNAL_ERROR_MESSAGE}), 502
     if response.status_code in (401, 403):
         return jsonify({"error": "Not logged in."}), 401
     return _relay_json(response)
+
+
+@app.route("/imports")
+def list_imports():
+    return _proxy_imports("GET")
+
+
+@app.route("/imports", methods=["POST"])
+def add_import():
+    """
+    Streams the raw export file (the request body) to the API in 1 MB chunks,
+    which detects its format and stores it. The body is never held in memory
+    here, so a large export costs the Fly machine nothing.
+    """
+    return _proxy_imports(
+        "POST",
+        timeout=300,
+        params={"name": request.args.get("name", "")},
+        data=iter(lambda: request.stream.read(1 << 20), b""),
+        headers={"Content-Type": "application/json"},
+    )
+
+
+@app.route("/imports/<import_id>", methods=["DELETE"])
+def delete_import(import_id):
+    if not IMPORT_ID.fullmatch(import_id):
+        return jsonify({"error": "Unknown import."}), 404
+    return _proxy_imports("DELETE", "/" + import_id, timeout=60)
 
 
 @app.route("/everyone")

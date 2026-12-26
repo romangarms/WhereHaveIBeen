@@ -770,6 +770,19 @@ body.mode-heatmap #flightsChip {
     border: 2px solid var(--line);
 }
 
+.imports {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.imports__name {
+    overflow-wrap: anywhere;
+}
+
 .card__label {
     font-size: 12px;
     font-weight: 700;
