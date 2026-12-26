@@ -191,6 +191,7 @@ is blocked. The proxy validates coordinates and caches tiles in memory.
 | `/me/track` | `/api/me/track` | Buffered driving corridor, flight lines and corridor, stats |
 | `/me/heatmap` | `/api/me/heatmap` | Visit-frequency grid `[gx, gy, count]` |
 | `/all-roads` | `/api/aggregate-roads` | Anonymised all-users shape with `area_km2` etc. |
+| `/me/roads-share` | `/api/me/roads-share` | `exclusive_share`: fraction of that shape only this account has driven (shared roads count for nobody) |
 
 Forwarded query parameters: `from`, `to` (ISO 8601 UTC), `buffer_m`,
 `refresh`. No `user` parameter exists; the API serves the session's account
@@ -221,9 +222,8 @@ The Configure panel's "Import" tab takes any supported file, any number of
 times; the API detects the format from the content. It accepts a Google Maps
 Timeline export (phone "Export Timeline data" JSON or Takeout `Records.json`)
 and the photo location files described below. Each import is stored on its own
-and they are combined only when the track is computed: overlapping Timeline
-files use the one with the most points for each UTC day, and a photo present in
-two libraries counts once. The tab lists every import and, from each track
+and they are combined only when the track is computed: where files of
+the same kind overlap, each UTC day comes from the one with the most points. The tab lists every import and, from each track
 response's `imports` field (keyed by format, not by import), how many points
 are on the map and how many were skipped.
 
