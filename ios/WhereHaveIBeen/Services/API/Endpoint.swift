@@ -18,6 +18,7 @@ enum Endpoint: Sendable, Hashable {
     case track(TrackQuery)
     case heatmap(HeatmapQuery)
     case aggregateRoads(refresh: Bool)
+    case roadsShare
     case wrapped(year: Int)
     case wrappedGroup(year: Int)
 
@@ -27,6 +28,7 @@ enum Endpoint: Sendable, Hashable {
         case .track: "/api/me/track"
         case .heatmap: "/api/me/heatmap"
         case .aggregateRoads: "/api/aggregate-roads"
+        case .roadsShare: "/api/me/roads-share"
         case .wrapped: "/api/me/wrapped"
         case .wrappedGroup: "/api/wrapped/group"
         }
@@ -38,7 +40,7 @@ enum Endpoint: Sendable, Hashable {
             if let value { items.append(URLQueryItem(name: name, value: value)) }
         }
         switch self {
-        case .devices:
+        case .devices, .roadsShare:
             break
         case .track(let q):
             add("from", q.from.map(Self.format))

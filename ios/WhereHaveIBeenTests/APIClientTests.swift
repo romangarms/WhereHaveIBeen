@@ -74,6 +74,13 @@ struct APIClientTests {
         #expect(aggregate.geometry != nil)
     }
 
+    @Test func roadsShareDecodesWithAndWithoutRoads() throws {
+        let some = try APIJSON.decoder.decode(RoadsShare.self, from: Data(#"{"exclusive_share": 0.41}"#.utf8))
+        #expect(some.exclusiveShare == 0.41)
+        let none = try APIJSON.decoder.decode(RoadsShare.self, from: Data(#"{"exclusive_share": null}"#.utf8))
+        #expect(none.exclusiveShare == nil)
+    }
+
     @Test func nullGeometryDecodesAsNil() throws {
         let data = Data(#"{"type":"Feature","properties":{},"geometry":null}"#.utf8)
         let feature = try APIJSON.decoder.decode(GeoJSONFeature<EmptyProperties>.self, from: data)

@@ -115,6 +115,12 @@ struct AggregateProperties: Codable, Sendable, Equatable {
 
 typealias AggregateFeature = GeoJSONFeature<AggregateProperties>
 
+struct RoadsShare: Codable, Sendable, Equatable {
+    /// Fraction of the everyone shape only this account has driven; nil when
+    /// none of its roads are in the shape.
+    var exclusiveShare: Double?
+}
+
 struct APIErrorBody: Codable, Sendable {
     var error: String
 }

@@ -31,6 +31,10 @@ actor MockAPIClient: APIClientProtocol {
         try await simulate(key: "aggregate", refresh: refresh)
     }
 
+    func roadsShare(credentials: Credentials) async throws -> FetchOutcome<RoadsShare> {
+        .ready(RoadsShare(exclusiveShare: 0.41))
+    }
+
     func wrapped(year: Int, credentials: Credentials) async throws -> FetchOutcome<WrappedYear> {
         try await simulate(key: "wrapped", refresh: false)
     }

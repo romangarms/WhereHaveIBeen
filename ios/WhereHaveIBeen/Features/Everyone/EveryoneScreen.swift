@@ -28,12 +28,12 @@ struct EveryoneScreen: View {
                 EmptyView()
             } content: {
                 VStack(spacing: 12) {
-                    if let share = shareOfShape(model) {
+                    if let share = model.exclusiveShare {
                         VStack(spacing: 8) {
                             HStack {
-                                Text("Your share of this shape").font(.subheadline.weight(.semibold))
+                                Text("Driven only by you").font(.subheadline.weight(.semibold))
                                 Spacer()
-                                Text(StatFormatter.number(share * 100, decimals: 0) + "%")
+                                Text(StatFormatter.number(share * 100, decimals: share < 0.1 ? 1 : 0) + "%")
                                     .font(.body.weight(.bold))
                                     .foregroundStyle(Color.accentColor)
                             }
@@ -64,11 +64,5 @@ struct EveryoneScreen: View {
         var parts = ["All time", "everyone on this server"]
         if let freshness = model.freshnessText { parts.append(freshness) }
         return parts.joined(separator: " · ")
-    }
-
-    private func shareOfShape(_ model: MapScreenModel) -> Double? {
-        guard let everyone = model.stats?.areaKm2, everyone > 0,
-              let mine = app.mineMap.track?.value.stats.driving.areaKm2 else { return nil }
-        return min(max(mine / everyone, 0), 1)
     }
 }

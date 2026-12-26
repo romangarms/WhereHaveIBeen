@@ -331,6 +331,11 @@ def me_heatmap():
     return _proxy_me("/api/me/heatmap")
 
 
+@app.route("/me/roads-share")
+def me_roads_share():
+    return _proxy_me("/api/me/roads-share")
+
+
 # ---------------------------------------------------------------------------
 # Year in review ("Wrapped")
 # ---------------------------------------------------------------------------

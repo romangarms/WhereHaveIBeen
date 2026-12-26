@@ -28,6 +28,10 @@ actor ScriptedAPIClient: APIClientProtocol {
         throw APIError.unexpectedStatus(500)
     }
 
+    func roadsShare(credentials: Credentials) async throws -> FetchOutcome<RoadsShare> {
+        throw APIError.unexpectedStatus(500)
+    }
+
     func wrapped(year: Int, credentials: Credentials) async throws -> FetchOutcome<WrappedYear> {
         throw APIError.unexpectedStatus(500)
     }

@@ -22,7 +22,7 @@
 
             <div class="legend legend--share" id="shareCard" hidden>
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3d6ba8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4.5 8-11a8 8 0 1 0-16 0c0 6.5 8 11 8 11z"></path></svg>
-                <span class="legend__text">Your roads make up <span class="accent" id="sharePct"></span> of this shape</span>
+                <span class="legend__text">Only you have driven <span class="accent" id="sharePct"></span> of this shape</span>
             </div>
         </div>
     </div>
@@ -58,21 +58,18 @@
     map.attributionControl.setPrefix(false);
     addBaseLayer();
 
-    // Uses the server's all-time track at the default 500 m corridor, the same
-    // width the aggregate is drawn with. A 202 (still computing) is skipped
-    // quietly; the card simply doesn't show on that visit.
-    async function showYourShare(everyoneAreaKm2) {
-        if (!currentUser || !everyoneAreaKm2) return;
+    async function showYourShare() {
+        if (!currentUser) return;
         try {
-            const resp = await fetch('/me/track');
+            const resp = await fetch('/me/roads-share');
             if (!resp.ok) return;
-            const mine = (await resp.json()).stats?.driving?.area_km2 || 0;
-            if (!mine) return;
-            const pct = mine / everyoneAreaKm2 * 100;
+            const share = (await resp.json()).exclusive_share;
+            if (share == null) return;
+            const pct = share * 100;
             document.getElementById('sharePct').textContent = formatNumber(pct, pct < 10 ? 1 : 0) + "%";
             document.getElementById('shareCard').hidden = false;
         } catch (err) {
-            console.log("Couldn't compute your share of the shape:", err);
+            console.log("Couldn't load your share of the shape:", err);
         }
     }
 
@@ -112,7 +109,7 @@
             showEveryoneStats(props);
 
             finishProgressBar("Complete — merged shape from server");
-            showYourShare(props.area_km2);
+            showYourShare();
         } catch (err) {
             console.error("Everyone's roads load failed:", err);
             setProgressBarError();

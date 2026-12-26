@@ -62,6 +62,7 @@ enum CacheKey {
     static let trackPrefix = "track|"
     static let heatmapPrefix = "heatmap|"
     static let everyone = "everyone"
+    static let roadsShare = "roads-share"
 
     static func wrapped(year: Int) -> String { "wrapped|\(year)" }
     static func wrappedGroup(year: Int) -> String { "wrapped-group|\(year)" }
@@ -129,6 +130,17 @@ actor TrackStore {
         let api = api
         return load(key: CacheKey.everyone) { credentials, isPoll in
             try await api.aggregateRoads(refresh: refresh && !isPoll, credentials: credentials)
+        }
+    }
+
+    func cachedRoadsShare() async -> CacheEntry<RoadsShare>? {
+        await cache.read(CacheEntry<RoadsShare>.self, key: CacheKey.roadsShare)
+    }
+
+    func loadRoadsShare() -> AsyncThrowingStream<LoadEvent<RoadsShare>, any Error> {
+        let api = api
+        return load(key: CacheKey.roadsShare) { credentials, _ in
+            try await api.roadsShare(credentials: credentials)
         }
     }
 

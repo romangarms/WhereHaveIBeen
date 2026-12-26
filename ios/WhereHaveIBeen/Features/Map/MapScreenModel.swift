@@ -64,6 +64,7 @@ final class MapScreenModel {
     private(set) var track: CacheEntry<TrackResponse>?
     private(set) var heatmap: CacheEntry<HeatmapResponse>?
     private(set) var everyone: CacheEntry<AggregateFeature>?
+    private(set) var exclusiveShare: Double?
     private(set) var phase: LoadPhase = .idle
     private(set) var showingSavedData = false
     private(set) var overlays: MapOverlaySet = .empty
@@ -186,6 +187,7 @@ final class MapScreenModel {
         track = nil
         heatmap = nil
         everyone = nil
+        exclusiveShare = nil
         everyoneCoverage = nil
         trackShapes = nil
         heatOverlay = nil
@@ -234,6 +236,7 @@ final class MapScreenModel {
             case .everyone:
                 if !refresh, let cached = await store.cachedEveryone() {
                     apply(everyone: cached, key: key)
+                    exclusiveShare = await store.cachedRoadsShare()?.value.exclusiveShare
                 }
                 for try await event in await store.loadEveryone(refresh: refresh) {
                     try Task.checkCancellation()
@@ -242,6 +245,7 @@ final class MapScreenModel {
                     case .ready(let entry): apply(everyone: entry, key: key)
                     }
                 }
+                await loadExclusiveShare()
             }
             phase = .idle
         } catch is CancellationError {
@@ -255,6 +259,17 @@ final class MapScreenModel {
                 phase = .failed((error as? APIError)?.errorDescription ?? error.localizedDescription)
             }
         }
+    }
+
+    /// The map is complete without the share, so a failure only leaves it as it was.
+    private func loadExclusiveShare() async {
+        do {
+            for try await event in await store.loadRoadsShare() {
+                if case .ready(let entry) = event, !Task.isCancelled {
+                    exclusiveShare = entry.value.exclusiveShare
+                }
+            }
+        } catch {}
     }
 
     private func apply(track entry: CacheEntry<TrackResponse>, key: String) {

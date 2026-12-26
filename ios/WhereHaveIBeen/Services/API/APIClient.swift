@@ -34,6 +34,7 @@ protocol APIClientProtocol: Sendable {
     func track(_ query: TrackQuery, credentials: Credentials) async throws -> FetchOutcome<TrackResponse>
     func heatmap(_ query: HeatmapQuery, credentials: Credentials) async throws -> FetchOutcome<HeatmapResponse>
     func aggregateRoads(refresh: Bool, credentials: Credentials) async throws -> FetchOutcome<AggregateFeature>
+    func roadsShare(credentials: Credentials) async throws -> FetchOutcome<RoadsShare>
     func wrapped(year: Int, credentials: Credentials) async throws -> FetchOutcome<WrappedYear>
     func wrappedGroup(year: Int, credentials: Credentials) async throws -> FetchOutcome<WrappedGroup>
 }
@@ -77,6 +78,10 @@ actor APIClient: APIClientProtocol {
 
     func aggregateRoads(refresh: Bool, credentials: Credentials) async throws -> FetchOutcome<AggregateFeature> {
         try await fetch(.aggregateRoads(refresh: refresh), credentials: credentials)
+    }
+
+    func roadsShare(credentials: Credentials) async throws -> FetchOutcome<RoadsShare> {
+        try await fetch(.roadsShare, credentials: credentials)
     }
 
     func wrapped(year: Int, credentials: Credentials) async throws -> FetchOutcome<WrappedYear> {
