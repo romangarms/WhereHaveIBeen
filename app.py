@@ -258,6 +258,7 @@ def get_locations():
 # Query parameters forwarded to the per-user endpoints. `user` is deliberately
 # not among them: the API only ever serves the authenticated account.
 ME_PARAMS = ("from", "to", "buffer_m", "refresh", "year")
+ADMIN_PARAMS = ("from", "to", "rows")
 
 
 def _conditional_headers():
@@ -279,7 +280,7 @@ def _relay_cacheable(upstream):
     return resp
 
 
-def _proxy_me(path):
+def _proxy_me(path, allowed=ME_PARAMS):
     """
     Proxy /api/me/* on the user management API with the session credentials.
     Passes 202 (still computing) and 400 (bad parameters) through so the
@@ -291,7 +292,7 @@ def _proxy_me(path):
     if not username:
         return jsonify({"error": "Not logged in."}), 401
 
-    params = {key: request.args[key] for key in ME_PARAMS if request.args.get(key)}
+    params = {key: request.args[key] for key in allowed if request.args.get(key)}
     try:
         response = requests.get(
             OWNTRACKS_URL + path,
@@ -313,8 +314,8 @@ def _proxy_me(path):
         resp = Response(response.content, status=202, mimetype="application/json")
         resp.headers["Retry-After"] = response.headers.get("Retry-After", "1")
         return resp
-    if response.status_code == 400:
-        return jsonify(response.json()), 400
+    if response.status_code in (400, 404):
+        return _relay_json(response)
     if response.status_code in (200, 304):
         return _relay_cacheable(response)
     app.logger.error(f"{path}: upstream returned {response.status_code}")
@@ -356,6 +357,34 @@ def me_wrapped():
 def wrapped_group():
     """Group totals for the year (sums and counts only, no usernames)."""
     return _proxy_me("/api/wrapped/group")
+
+
+# ---------------------------------------------------------------------------
+# Admin panel: the API decides who is an admin (its ADMIN_USERS setting). For
+# anyone else these answer 401 and the page sends them back to the map.
+# ---------------------------------------------------------------------------
+USERNAME = re.compile(r"[A-Za-z0-9-]{1,20}")
+
+
+@app.route("/admin")
+def admin_page():
+    if not session.get("username"):
+        return redirect("/")
+    return render_template("admin.html")
+
+
+@app.route("/admin/users")
+def admin_users():
+    return _proxy_me("/api/admin/users", ADMIN_PARAMS)
+
+
+@app.route("/admin/users/<username>")
+@app.route("/admin/users/<username>/<any(fixes, track):view>")
+def admin_user(username, view=None):
+    if not USERNAME.fullmatch(username):
+        return jsonify({"error": "No such account"}), 404
+    path = "/api/admin/users/" + username + (f"/{view}" if view else "")
+    return _proxy_me(path, ADMIN_PARAMS)
 
 
 # ---------------------------------------------------------------------------

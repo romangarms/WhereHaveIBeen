@@ -1,0 +1,86 @@
+{% extends "layout.html" %}
+
+{% block title %}
+<title>Admin · WhereHaveIBeen</title>
+{% endblock %}
+
+{% block head %}
+<link href="/static/css/admin.css" rel="stylesheet">
+{% endblock %}
+
+{% block main %}
+<main class="admin">
+    <aside class="admin__side">
+        <input type="search" class="input" id="userSearch" placeholder="Find an account" aria-label="Find an account" autocomplete="off">
+        <p class="admin__notice" id="listNotice" hidden></p>
+        <ul class="admin__list" id="userList"></ul>
+        <section id="unknownSection" hidden>
+            <h2 class="admin__label">Unknown usernames</h2>
+            <p class="admin__hint">Rejected sign-ins for names that don't exist, often a typo.</p>
+            <ul class="admin__plain" id="unknownList"></ul>
+        </section>
+        <section id="orphanSection" hidden>
+            <h2 class="admin__label">Data without an account</h2>
+            <p class="admin__hint" id="orphanList"></p>
+        </section>
+    </aside>
+
+    <div class="admin__main">
+        <p class="admin__hint" id="emptyState">Pick an account to see what its phone is reporting.</p>
+
+        <div id="detail" hidden>
+            <div class="admin__title">
+                <h1 id="userName"></h1>
+                <button type="button" class="btn btn--sm" id="reloadUser">Reload</button>
+            </div>
+            <p class="admin__hint" id="userMeta"></p>
+            <ul class="admin__problems" id="problems"></ul>
+
+            <h2 class="admin__label">Last report</h2>
+            <div class="admin__scroll"><table class="admin__table" id="deviceTable"></table></div>
+
+            <h2 class="admin__label">Sign-ins</h2>
+            <div class="admin__scroll"><table class="admin__table" id="signInTable"></table></div>
+
+            <h2 class="admin__label">Imports</h2>
+            <div class="admin__scroll"><table class="admin__table" id="importTable"></table></div>
+
+            <h2 class="admin__label">Recorded data</h2>
+            <div class="admin__controls">
+                <select class="input" id="rangeDays" aria-label="Length of the range">
+                    <option value="1">24 hours</option>
+                    <option value="3">3 days</option>
+                    <option value="7">7 days</option>
+                </select>
+                <label for="rangeEnd">ending</label>
+                <input type="datetime-local" class="input" id="rangeEnd">
+                <span class="admin__hint">blank = now</span>
+            </div>
+            <p class="admin__hint" id="qualityNote"></p>
+            <div class="admin__scroll"><table class="admin__table" id="qualityTable"></table></div>
+
+            <h2 class="admin__label">Locations</h2>
+            <div class="admin__controls">
+                <button type="button" class="btn btn--sm" id="showFixes">Show raw fixes for this range</button>
+                <button type="button" class="btn btn--sm" id="showTrack">Show their all-time map</button>
+            </div>
+            <p class="admin__hint" id="mapNote">Nothing about where they've been is loaded until you press a button. The server logs it.</p>
+            <div class="admin__map" id="mapBox" hidden>
+                <div id="map"></div>
+            </div>
+            <div class="strip" id="progressBar" hidden>
+                <div class="strip__fill" id="progressBarInner"></div>
+                <div class="strip__inner">
+                    <span class="strip__msg"><span class="strip__dot"></span><span id="progressBarMessage"></span></span>
+                    <span class="strip__pct" id="progressBarPercent"></span>
+                </div>
+            </div>
+            <div class="admin__scroll admin__scroll--tall"><table class="admin__table" id="fixTable"></table></div>
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/admin.js"></script>
+{% endblock %}

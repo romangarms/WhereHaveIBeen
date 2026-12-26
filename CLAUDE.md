@@ -198,6 +198,24 @@ Forwarded query parameters: `from`, `to` (ISO 8601 UTC), `buffer_m`,
 only. There is no device choice either: the API merges the account's devices,
 using the one with the most accurate fixes in each UTC hour. `202` and `400` pass through; `401`/`403` upstream become `401` here.
 
+### Admin panel
+
+`/admin` (`templates/admin.html`, `static/js/admin.js`, `static/css/admin.css`)
+is a read-only troubleshooting page. It is not linked from the menu. Access is
+decided by the API's `ADMIN_USERS` setting; other accounts get `401` from the
+data endpoints and are sent back to the map.
+
+| Endpoint | Proxies To | Description |
+|----------|------------|-------------|
+| `/admin/users` | `/api/admin/users` | Every account with its likely problems, last report per device, and rejected sign-ins for names that don't exist |
+| `/admin/users/<name>` | `/api/admin/users/<name>` | One account, plus its imports |
+| `/admin/users/<name>/fixes` | `/api/admin/users/<name>/fixes` | Data quality per device and day (`from`, `to`, max 7 days); positions only with `rows=1` |
+| `/admin/users/<name>/track` | `/api/admin/users/<name>/track` | That account's `/me/track` response |
+
+Positions load only when the admin presses a "Show" button. Usernames, device
+names and client names in these responses come from whoever sent the request, so
+`admin.js` only ever inserts them as text.
+
 ### Year in review ("Wrapped")
 
 | Endpoint | Proxies To | Description |
